@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Test Plan Architect</title>
+<style>
+:root{--bg:#0B0E14;--surface:#151A23;--surface2:#1D2430;--border:#2B3340;--text:#E4E9F0;--muted:#7A879E;--muted2:#4D5567;--neo4j:#00B8D4;--neo4j-dim:#08252C;--pine:#A05BE0;--pine-dim:#1C1030;--git:#42B954;--claude:#EB8B4D;--claude-dim:#2A1809;--ok:#22D3A5;--warn:#F5A623;--danger:#F26D6D;--ok-dim:#0A2820;--warn-dim:#2A1E08;--danger-dim:#2A0D0D;--r:10px;--r-sm:6px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;line-height:1.55}
+.wrap{max-width:880px;margin:0 auto;padding:24px 20px 60px}
+.hdr{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.hdr-icon{width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,var(--neo4j),var(--pine));display:flex;align-items:center;justify-content:center;font-size:21px}
+.hdr-title{font-size:19px;font-weight:600}
+.hdr-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.intro{font-size:12px;color:var(--muted);margin-bottom:20px;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);line-height:1.6}
+.dots{display:flex;align-items:center;margin-bottom:22px}
+.dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;border:1px solid var(--border);color:var(--muted);flex-shrink:0;transition:all .2s}
+.dot.act{background:var(--neo4j);color:#000;border-color:transparent}
+.dot.dn{background:var(--ok-dim);color:var(--ok);border-color:var(--ok)}
+.dline{flex:1;height:1px;background:var(--border);margin:0 6px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:22px;margin-bottom:16px}
+.sh1{font-size:16px;font-weight:600;margin-bottom:4px}
+.sh2{font-size:12px;color:var(--muted);margin-bottom:18px}
+.og{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+.oc{border:1px solid var(--border);background:var(--surface2);border-radius:var(--r-sm);padding:12px 14px;cursor:pointer;transition:all .15s;user-select:none}
+.oc:hover{border-color:var(--muted2)}
+.oc.s{border-color:var(--neo4j);background:var(--neo4j-dim)}
+.ol{font-size:13px;font-weight:500;margin-bottom:2px}
+.os{font-size:11px;color:var(--muted)}
+.on{font-size:10px;color:var(--muted2);margin-top:5px;font-family:monospace}
+.note-after{font-size:11px;color:var(--claude);margin-top:10px;padding:8px 12px;background:var(--claude-dim);border-radius:var(--r-sm);line-height:1.5}
+.tg{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 6px}
+.tag{padding:7px 16px;border:1px solid var(--border);background:var(--surface2);border-radius:20px;font-size:12px;cursor:pointer;transition:all .15s;user-select:none}
+.tag.s{border-color:var(--neo4j);background:var(--neo4j-dim);font-weight:500;color:var(--neo4j)}
+.fld{margin-bottom:14px}
+.fll{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px;display:block}
+.fld input,.fld textarea{width:100%;padding:10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-sm);color:var(--text);font-family:monospace;font-size:12px;outline:none}
+.fld input:focus,.fld textarea:focus{border-color:var(--neo4j)}
+.fld textarea{font-family:inherit;resize:vertical;min-height:64px}
+.fld .hint{font-size:11px;color:var(--muted2);margin-top:4px}
+.optional-badge{font-size:9px;font-weight:600;color:var(--warn);background:var(--warn-dim);padding:2px 7px;border-radius:10px;margin-left:6px;text-transform:uppercase}
+.req-badge{font-size:9px;font-weight:600;color:var(--danger);background:var(--danger-dim);padding:2px 7px;border-radius:10px;margin-left:6px;text-transform:uppercase}
+.fallback{background:var(--claude-dim);border:1px solid var(--claude);border-radius:var(--r-sm);padding:12px 14px;font-size:12px;color:var(--claude);margin-bottom:16px;line-height:1.6}
+.nav{display:flex;justify-content:space-between;margin-top:8px}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-size:13px;font-weight:600;cursor:pointer;border:none;transition:opacity .15s}
+.btn:hover{opacity:.88}
+.btn-back{background:var(--surface2);color:var(--muted);border:1px solid var(--border)}
+.btn-next{background:var(--neo4j);color:#000}
+.btn-run{background:linear-gradient(135deg,var(--neo4j),var(--pine));color:#fff;width:100%}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.sum-block{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-sm);padding:14px;margin-bottom:10px}
+.sum-label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.sum-dot{width:7px;height:7px;border-radius:50%}
+.sum-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px;gap:10px}
+.sum-row:last-child{border-bottom:none}
+.sum-node{font-family:monospace;font-size:11px}
+.sum-status{font-size:10px;font-weight:600}
+.st-create{color:var(--ok)}.st-protect{color:var(--neo4j)}.st-infer{color:var(--claude)}
+#loading{display:none}
+.load-step{display:flex;align-items:center;gap:10px;padding:9px 0;font-size:13px;color:var(--muted)}
+.load-step.active{color:var(--text)}
+.load-step.done{color:var(--ok)}
+.spin{width:16px;height:16px;border:2px solid var(--border);border-top-color:var(--neo4j);border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.load-dot{width:16px;height:16px;border-radius:50%;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:10px}
+#err{display:none;background:var(--danger-dim);border:1px solid var(--danger);border-radius:var(--r);padding:16px;margin-bottom:16px;font-size:13px;color:var(--danger);line-height:1.6}
+#results{display:none}
+.rcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);margin-bottom:16px}
+.rhead{padding:13px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px}
+.rhead h3{font-size:13px;font-weight:600}
+.rhead .dot2{width:8px;height:8px;border-radius:50%}
+.rbody{padding:18px}
+.gauge-row{display:grid;grid-template-columns:auto auto 1fr;gap:18px;align-items:center}
+.gauge{position:relative;width:90px;height:90px;text-align:center}
+.gauge svg{transform:rotate(-90deg)}
+.gauge-track{fill:none;stroke:var(--border);stroke-width:7}
+.gauge-fill{fill:none;stroke-width:7;stroke-linecap:round;transition:stroke-dashoffset 1s ease}
+.gauge-txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.gauge-pct{font-size:16px;font-weight:700;font-family:monospace}
+.gauge-lbl{font-size:9px;color:var(--muted);text-transform:uppercase}
+.src-pills{display:flex;gap:6px;flex-wrap:wrap}
+.src-pill{display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;border:1px solid;font-size:11px;font-weight:500}
+.sp-neo4j{border-color:var(--neo4j);color:var(--neo4j);background:var(--neo4j-dim)}
+.sp-pine{border-color:var(--pine);color:var(--pine);background:var(--pine-dim)}
+.sp-claude{border-color:var(--claude);color:var(--claude);background:var(--claude-dim)}
+.gate2-banner{border-radius:var(--r);padding:16px;margin-bottom:16px;border:1px solid}
+.g2-warn{background:var(--danger-dim);border-color:var(--danger)}
+.g2-ok{background:var(--ok-dim);border-color:var(--ok)}
+.g2-title{font-size:14px;font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.g2-check{font-size:12px;padding:6px 0;border-top:1px solid var(--border);line-height:1.5}
+.sec-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:18px 0 10px}
+.sec-title:first-child{margin-top:0}
+.scope-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.scope-col{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-sm);padding:14px}
+.scope-col h4{font-size:12px;font-weight:600;margin-bottom:10px}
+.scope-item{font-size:12px;padding:5px 0;padding-left:18px;position:relative;line-height:1.5}
+.scope-in::before{content:"+";position:absolute;left:0;color:var(--ok);font-weight:700}
+.scope-out::before{content:"-";position:absolute;left:0;color:var(--muted2);font-weight:700}
+.blast-wrap{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-sm);padding:16px}
+.blast-center{display:inline-block;padding:6px 14px;background:var(--danger-dim);border:1px solid var(--danger);border-radius:var(--r-sm);font-size:13px;font-weight:600;color:var(--danger);margin-bottom:12px}
+.blast-hop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.blast-arrow{color:var(--muted2);font-family:monospace;font-size:11px}
+.blast-mod{padding:4px 12px;border-radius:16px;font-size:11px;font-weight:500;border:1px solid}
+.bm-1{border-color:var(--danger);color:var(--danger);background:var(--danger-dim)}
+.bm-2{border-color:var(--warn);color:var(--warn);background:var(--warn-dim)}
+.bm-3{border-color:var(--muted);color:var(--muted)}
+.mod-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.mod-row:last-child{border-bottom:none}
+.mod-name{font-size:12px;font-weight:500;min-width:130px}
+.mod-bar-bg{flex:1;height:4px;background:var(--border);border-radius:2px}
+.mod-bar{height:4px;border-radius:2px}
+.mod-score{font-size:11px;font-weight:600;font-family:monospace;min-width:30px;text-align:right}
+.mod-basis{font-size:10px;color:var(--muted);max-width:200px;text-align:right;line-height:1.3}
+.dnt-item{display:flex;gap:10px;padding:10px 12px;background:var(--danger-dim);border:1px solid rgba(242,109,109,.35);border-radius:var(--r-sm);margin-bottom:8px}
+.dnt-mod{font-size:12px;font-weight:600;color:var(--danger)}
+.dnt-reason{font-size:11px;margin-top:2px;line-height:1.5}
+.strat-row{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.strat-row:last-child{border-bottom:none}
+.strat-type{font-size:12px;font-weight:600;color:var(--neo4j);min-width:130px}
+.strat-desc{font-size:12px;flex:1;line-height:1.5}
+.tc-head,.tc-row{display:grid;grid-template-columns:52px 1fr 56px 52px 50px;gap:6px;padding:9px 10px;align-items:start}
+.tc-head{font-size:10px;font-weight:600;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border)}
+.tc-row{border-bottom:1px solid var(--border)}
+.tc-row:last-child{border-bottom:none}
+.tc-id{font-family:monospace;font-size:10px;color:var(--muted);margin-top:2px}
+.tc-name{font-size:12px;font-weight:500}
+.tc-mod{font-size:10px;color:var(--muted);margin-top:2px}
+.badge{display:inline-flex;padding:2px 7px;border-radius:8px;font-size:10px;font-weight:600}
+.bh{background:var(--danger-dim);color:var(--danger)}.bm{background:var(--warn-dim);color:var(--warn)}.bl{background:var(--ok-dim);color:var(--ok)}
+.ba{background:var(--neo4j-dim);color:var(--neo4j)}.bman{background:var(--surface2);color:var(--muted);border:1px solid var(--border)}
+.steps-toggle{font-size:10px;color:var(--neo4j);cursor:pointer;margin-top:4px}
+.steps-list{display:none;margin-top:6px;font-size:11px;color:var(--muted);padding-left:14px;line-height:1.6}
+.exit-item{display:flex;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px}
+.exit-item:last-child{border-bottom:none}
+.dummy-box{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-sm);padding:12px;font-family:monospace;font-size:12px;color:var(--muted);line-height:1.7}
+.dl-row{display:flex;gap:8px;flex-wrap:wrap}
+.dl-btn{display:flex;align-items:center;gap:5px;padding:9px 16px;border-radius:var(--r-sm);font-size:12px;font-weight:500;cursor:pointer;border:1px solid;background:transparent}
+.dl-pdf{border-color:var(--danger);color:var(--danger)}.dl-json{border-color:var(--git);color:var(--git)}
+.dl-html{border-color:var(--warn);color:var(--warn)}.dl-new{border-color:var(--muted);color:var(--muted)}
+@media print{body{background:#fff;color:#000}#wizard,#loading,.dl-row,.hdr-sub,.intro{display:none}.rcard{border:1px solid #ccc;break-inside:avoid}}
+
+/* ── Step 6: Access verification styles ─── */
+.access-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.access-card{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px}
+.access-card-title{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px}
+.access-label{font-size:11px;color:var(--muted);margin-bottom:4px;display:block;font-weight:600}
+.access-input{width:100%;padding:8px 10px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:inherit;font-size:12px;outline:none}
+.access-input:focus{border-color:var(--neo4j)}
+.av-row{display:flex;justify-content:space-between;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;gap:10px}
+.av-row:last-child{border:none}
+.av-label{color:var(--muted);flex-shrink:0}
+.av-val{font-size:11px;color:var(--text);text-align:right;word-break:break-word}
+.badge-full{background:var(--ok-dim);border:1px solid var(--ok);color:var(--ok)}
+.badge-partial{background:var(--warn-dim);border:1px solid var(--warn);color:var(--warn)}
+.badge-public{background:var(--danger-dim);border:1px solid var(--danger);color:var(--danger)}
+.sys-ok{color:var(--ok);font-weight:600}
+.sys-fail{color:var(--danger)}
+.sys-warn{color:var(--warn)}
+.sys-na{color:var(--muted)}
+
+/* ── Step 2: Domain badge ── */
+.domain-badge-card{background:var(--surface2);border:1px solid var(--border);border-left:4px solid #6366f1;border-radius:10px;padding:12px 16px;margin-bottom:14px;display:flex;align-items:flex-start;gap:12px}
+.domain-badge-emoji{font-size:1.6rem;line-height:1;flex-shrink:0;margin-top:2px}
+.domain-badge-body{flex:1;min-width:0}
+.domain-badge-title{font-size:.95rem;font-weight:700;color:var(--text);margin:0 0 4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.domain-confidence-pill{font-size:.68rem;font-weight:700;background:#4f46e5;color:#fff;border-radius:20px;padding:2px 9px}
+.domain-confidence-pill.medium{background:#d97706}
+.domain-confidence-pill.low{background:#64748b}
+.domain-signals-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.domain-signal-chip{font-size:.68rem;background:var(--surface);color:#93c5fd;border:1px solid #1d4ed8;border-radius:4px;padding:1px 6px}
+.domain-standards-row{margin-top:6px;font-size:.72rem;color:var(--muted);line-height:1.5}
+.domain-standards-row strong{color:#a5b4fc}
+/* ── Step 2: Requirement gaps ── */
+.req-gaps-card{background:var(--surface2);border:1px solid var(--border);border-left:4px solid var(--warn);border-radius:10px;padding:14px 18px;margin-bottom:14px}
+.req-gaps-header{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.req-gaps-title{font-size:.9rem;font-weight:700;color:var(--warn);margin:0}
+.req-gaps-count{font-size:.68rem;background:#78350f;color:#fde68a;border-radius:20px;padding:2px 8px;font-weight:700}
+.req-gap-item{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.req-gap-item:last-child{border-bottom:none}
+.req-gap-id{font-size:.68rem;font-weight:700;color:var(--muted);flex-shrink:0;min-width:54px;margin-top:1px}
+.req-gap-body{flex:1;min-width:0}
+.req-gap-text{font-size:.8rem;color:var(--text);margin:0 0 3px;line-height:1.45}
+.req-gap-question{font-size:.75rem;color:#fcd34d;margin:0;line-height:1.4}
+.severity-badge{font-size:.62rem;font-weight:700;border-radius:4px;padding:2px 6px;flex-shrink:0;margin-top:1px}
+.severity-HIGH{background:#7f1d1d;color:#fca5a5}
+.severity-MEDIUM{background:#78350f;color:#fcd34d}
+.severity-LOW{background:#1e3a2f;color:#6ee7b7}
+/* ── Step 2: Developer improvements ── */
+.dev-improvements-card{background:var(--surface2);border:1px solid var(--border);border-left:4px solid var(--ok);border-radius:10px;padding:14px 18px;margin-bottom:14px}
+.dev-improvements-header{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.dev-improvements-title{font-size:.9rem;font-weight:700;color:var(--ok);margin:0}
+.dev-improvements-count{font-size:.68rem;background:#064e3b;color:#6ee7b7;border-radius:20px;padding:2px 8px;font-weight:700}
+.dev-improvement-item{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.dev-improvement-item:last-child{border-bottom:none}
+.dev-improvement-body{flex:1;min-width:0}
+.dev-improvement-suggestion{font-size:.8rem;font-weight:600;color:var(--text);margin:0 0 3px;line-height:1.4}
+.dev-improvement-reason{font-size:.75rem;color:var(--muted);margin:0;line-height:1.4}
+.priority-badge{font-size:.62rem;font-weight:700;border-radius:4px;padding:2px 6px;flex-shrink:0;margin-top:2px}
+.priority-HIGH{background:#7f1d1d;color:#fca5a5}
+.priority-MEDIUM{background:#78350f;color:#fcd34d}
+.priority-LOW{background:#1e3a5f;color:#93c5fd}
+/* ── Step 2: Executability tags on tc-rows ── */
+.exec-tag{display:inline-flex;align-items:center;gap:3px;font-size:.65rem;font-weight:700;border-radius:4px;padding:2px 7px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+.exec-Executable{background:#052e16;color:#4ade80;border:1px solid #166534}
+.exec-Blocked{background:#450a0a;color:#f87171;border:1px solid #7f1d1d}
+.exec-Suggested{background:#1c1917;color:#a78bfa;border:1px solid #4c1d95}
+.blocked-reason{display:block;font-size:.7rem;color:#fca5a5;margin-top:3px;padding:3px 7px;background:#1c0202;border-left:2px solid #ef4444;border-radius:0 4px 4px 0;line-height:1.4}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="hdr"><div class="hdr-icon">🧪</div><div><div class="hdr-title">AI Test Plan Architect</div><div class="hdr-sub" id="hdr-sub">Tell us about your app → backend builds the graph → generates the plan</div></div></div>
+<div class="intro" id="intro">This form collects inputs only. On submit, it calls your <b>Cloudflare Worker backend</b> (which safely holds all keys). The Worker reads Neo4j + Pinecone, calls Claude, runs the <b>Gate 2 guardrail</b>, and returns the plan. No secret keys live in this page. Works with any public URL — test steps use safe fictional dummy data.</div>
+
+<div id="wizard">
+  <div class="dots" id="dots"></div>
+  <div class="card">
+    <div class="sh1" id="sh1"></div><div class="sh2" id="sh2"></div>
+    <div id="body"></div>
+    <div class="nav"><button class="btn btn-back" id="bp" onclick="go(-1)">← Back</button><button id="skip-access" class="btn btn-next" onclick="skipAccess()" style="display:none;background:var(--surface2);border:1px solid var(--border);color:var(--muted);margin-right:8px">Skip — public URL only</button><button class="btn btn-next" id="bn" onclick="go(1)">Continue →</button></div>
+  </div>
+</div>
+
+<div id="loading"><div class="card">
+  <div class="sh1">Generating test plan…</div>
+  <div class="sh2">The Worker is doing the work. This usually takes 10–25 seconds.</div>
+  <div id="load-steps"></div>
+</div></div>
+
+<div id="err"></div>
+
+<div id="results"></div>
+</div>
+
+<script>
+/* ====== WORKER URL — paste yours after deploy (Step 4 also lets you set it) ====== */
+var WORKER_URL = localStorage.getItem('tpa_worker') || "https://effective-test-plan.boddedahimateja.workers.dev";
+
+var cur=0, atype=null, srcs=[], tests=[], flds={}, finalPlan=null;
+
+var STEPS=[
+  {h:"What type of application are you testing?",s:"This sets which crawlers and test types we configure. Pick the closest match."},
+  {h:"Which sources can you connect?",s:"Each source becomes graph nodes after you submit. Pick what you have — none is fine, Claude will infer."},
+  {h:"What kinds of testing do you need?",s:"The plan covers exactly the types you select here."},
+  {h:"Provide access (all optional)",s:"Give what you have. Anything blank → Claude infers and marks lower confidence."},
+  {h:"Review — here is what will be built",s:"Nodes are created on submit, not before. Existing graph data is protected."}
+,
+  {h:"Verify access credentials",s:"Optional — provide API keys to unlock backend test cases. Skip to use public URL only."}
+];
+var ATYPES=[
+  {id:"web",l:"Web application",s:"Browser UI and functional flows"},
+  {id:"api",l:"REST API / GraphQL",s:"Endpoint and contract testing"},
+  {id:"mobile",l:"Mobile app",s:"iOS / Android screens"},
+  {id:"micro",l:"Microservices",s:"Service-to-service integration"},
+  {id:"ai",l:"AI agent / chatbot",s:"LLM, RAG, tool-calling (like Chef Krish)"},
+  {id:"all",l:"Hybrid — everything",s:"Web + API + backend combined"}
+];
+var SRCS=[
+  {id:"app_url",l:"App URL",s:"We crawl pages → UI map",n:"will create: UIPage, Form, Button"},
+  {id:"github",l:"GitHub repo",s:"Recent commits + changed files",n:"will create: Module, File"},
+  {id:"jira",l:"Jira project",s:"Stories and acceptance criteria",n:"will create: Feature, UserStory"},
+  {id:"neo4j",l:"Existing Neo4j graph",s:"Reads your live knowledge graph",n:"reads: Chef Krish 217 dishes, 183 rels"},
+  {id:"swagger",l:"Swagger / OpenAPI",s:"Endpoints and schemas",n:"will create: API, Endpoint"},
+  {id:"db_schema",l:"DB schema (read-only)",s:"Tables and foreign keys",n:"will create: Table, Column"},
+  {id:"manual_modules",l:"Describe modules myself",s:"Type your module names",n:"will create: Module, BusinessRule"}
+];
+var TAGS=["UI / Functional","API testing","Regression","Sanity / smoke","End-to-end","Performance","Security","Integration"];
+
+function has(a,v){return a.indexOf(v)>-1}
+function tog(a,v){var i=a.indexOf(v);i>-1?a.splice(i,1):a.push(v)}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+function renderDots(){var h='';STEPS.forEach(function(_,i){if(i>0)h+='<div class="dline"></div>';h+='<div class="dot'+(i<cur?' dn':i===cur?' act':'')+'">'+(i<cur?'✓':i+1)+'</div>';});document.getElementById('dots').innerHTML=h;}
+
+
+function buildAccessStep(){
+  var h2='';
+  h2+='<div style="background:var(--ok-dim);border:1px solid var(--ok);border-radius:8px;padding:12px 14px;margin-bottom:14px;font-size:12px;line-height:1.6">';
+  h2+='<strong style="color:var(--ok)">Optional step — skip if you only have a public URL</strong><br>';
+  h2+='<span style="color:var(--muted)">Providing credentials lets the Worker verify real access and unlock API/backend test cases. Nothing you enter here is stored — it is sent directly to your Cloudflare Worker which holds all keys securely.</span>';
+  h2+='</div>';
+
+  h2+='<div class="access-grid">';
+
+  // Jira
+  h2+='<div class="access-card">';
+  h2+='<div class="access-card-title">🔵 Jira credentials</div>';
+  h2+='<label class="access-label">Jira base URL</label><input class="access-input" id="a_jira_url" placeholder="https://yourteam.atlassian.net" value="'+esc(flds.a_jira_url||'')+'"><br><br>';
+  h2+='<label class="access-label">Jira email</label><input class="access-input" id="a_jira_email" type="email" placeholder="you@email.com" value="'+esc(flds.a_jira_email||'')+'"><br><br>';
+  h2+='<label class="access-label">Jira API token</label><input class="access-input" id="a_jira_token" type="password" placeholder="••••••••" value="'+esc(flds.a_jira_token||'')+'"><br>';
+  h2+='<div style="font-size:10px;color:var(--muted);margin-top:4px">Get token: id.atlassian.com → Security → API tokens</div>';
+  h2+='</div>';
+
+  // GitHub
+  h2+='<div class="access-card">';
+  h2+='<div class="access-card-title">⚫ GitHub</div>';
+  h2+='<label class="access-label">GitHub repo (owner/repo)</label><input class="access-input" id="a_gh_repo" placeholder="owner/repo-name" value="'+esc(flds.a_gh_repo||flds.gh_url||'')+'"><br><br>';
+  h2+='<label class="access-label">GitHub token (optional for public repos)</label><input class="access-input" id="a_gh_token" type="password" placeholder="ghp_••••••••" value="'+esc(flds.a_gh_token||'')+'"><br><br>';
+  h2+='<div style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:10px;margin-top:4px">';
+  h2+='<div style="font-size:10px;font-weight:700;color:var(--neo4j);margin-bottom:8px">⑂ Diff — what changed between versions</div>';
+  h2+='<label class="access-label">Compare FROM (old version)</label>';
+  h2+='<input class="access-input" id="a_gh_base" placeholder="main, v1.0.0, abc1234 (leave blank for last commit)" value="'+esc(flds.a_gh_base||'')+'"><br><br>';
+  h2+='<label class="access-label">Compare TO (new version)</label>';
+  h2+='<input class="access-input" id="a_gh_head" placeholder="HEAD, feature/branch, def5678 (default: HEAD)" value="'+esc(flds.a_gh_head||'')+'"><br>';
+  h2+='<div style="font-size:10px;color:var(--muted);margin-top:4px">Example: FROM=main TO=feature/inventory — reads every line that changed between those two branches</div>';
+  h2+='</div>';
+  h2+='</div>';
+
+  // API / Backend
+  h2+='<div class="access-card">';
+  h2+='<div class="access-card-title">🟣 API / Backend</div>';
+  h2+='<label class="access-label">API base URL</label><input class="access-input" id="a_api_url" placeholder="https://api.yourapp.com" value="'+esc(flds.a_api_url||'')+'"><br><br>';
+  h2+='<label class="access-label">API auth token (optional)</label><input class="access-input" id="a_api_token" type="password" placeholder="Bearer ••••••••" value="'+esc(flds.a_api_token||'')+'"><br><br>';
+  h2+='<label class="access-label">Swagger / OpenAPI URL (optional)</label><input class="access-input" id="a_swagger" placeholder="https://api.yourapp.com/swagger.json" value="'+esc(flds.a_swagger||'')+'"><br>';
+  h2+='</div>';
+
+  // Staging / DB
+  h2+='<div class="access-card">';
+  h2+='<div class="access-card-title">🟡 Staging / DB (optional)</div>';
+  h2+='<label class="access-label">Staging URL</label><input class="access-input" id="a_staging" placeholder="https://staging.yourapp.com" value="'+esc(flds.a_staging||'')+'"><br><br>';
+  h2+='<label class="access-label">Notes (access details, env info)</label>';
+  h2+='<textarea class="access-input" id="a_notes" rows="3" placeholder="e.g. test DB is read-only, payment uses sandbox, auth uses test tokens...">'+esc(flds.a_notes||'')+'</textarea>';
+  h2+='</div>';
+
+  h2+='</div>';
+  return h2;
+}
+
+
+function render(){
+  var step=STEPS[cur];
+  document.getElementById('sh1').textContent=step.h;
+  document.getElementById('sh2').textContent=step.s;
+  document.getElementById('bp').style.display=cur>0?'':'none';
+  var isLastStep = cur===STEPS.length-1;
+  var isAccessStep = cur===5;
+  document.getElementById('bn').textContent = isLastStep ? '⚡ Verify & Generate' : 'Continue →';
+  document.getElementById('bn').className = isLastStep ? 'btn btn-run' : 'btn btn-next';
+  // Show/hide skip button for step 6
+  var skipEl = document.getElementById('skip-access');
+  if(skipEl) skipEl.style.display = isAccessStep ? 'inline-block' : 'none';
+  var h='';
+  if(cur===0){h='<div class="og">';ATYPES.forEach(function(o){h+='<div class="oc'+(atype===o.id?' s':'')+'" onclick="atype=\''+o.id+'\';render()"><div class="ol">'+o.l+'</div><div class="os">'+o.s+'</div></div>';});h+='</div>';}
+  else if(cur===1){h='<div class="og">';SRCS.forEach(function(o){h+='<div class="oc'+(has(srcs,o.id)?' s':'')+'" onclick="tog(srcs,\''+o.id+'\');render()"><div class="ol">'+o.l+'</div><div class="os">'+o.s+'</div><div class="on">'+o.n+'</div></div>';});h+='</div>';if(srcs.length===0)h+='<div class="note-after">No sources selected is OK. Claude infers the plan from your description — marked lower confidence.</div>';}
+  else if(cur===2){h='<div class="tg">';TAGS.forEach(function(t){h+='<div class="tag'+(has(tests,t)?' s':'')+'" data-tag="'+t.replace(/'/g,"\\'")+'">'+t+'</div>';});h+='</div>';}
+  else if(cur===3){
+    h+=fld('appname','App name','e.g. Chef Krish');
+    h+=fldArea('desc','What does the app do? (drives inference)','Describe main features, users, flows.');
+    h+=fld('change','Change / release being tested','e.g. Add coupon discount code (drives blast radius)','','Inter');
+    if(has(srcs,'app_url')){h+=fld('app_url','App URL (baseline)','https://yourapp.com');h+=fld('compare_url','Compare URL (optional — 2nd version to diff against baseline)','https://yourapp-v2.com','optional');}
+    if(has(srcs,'github'))h+=fld('gh_url','GitHub repo (owner/repo)','himatejaboddeda-lab/Chef_Krish_Testing_V7','optional');
+    if(has(srcs,'jira')){h+=fld('jira_url','Jira base URL','https://company.atlassian.net','optional');h+=fld('jira_key','Jira project key','SCRUM','optional');h+=fld('jira_issue','Jira issue key (specific ticket)','SCRUM-19','optional');}
+    if(has(srcs,'swagger'))h+=fld('sw_url','Swagger / OpenAPI URL','https://api.com/swagger.json','optional');
+    if(has(srcs,'db_schema'))h+=fld('db_url','DB connection (read-only)','postgresql://readonly:***@host/db','optional');
+    if(has(srcs,'manual_modules'))h+=fld('mods','Module names (comma-separated)','Chat UI, AI Router, Cart, Payment, Allergy Safety');
+    // Ownership toggle — owned projects can have upgrades validated + implementation plans
+    h+='<div class="fld" style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border)"><label class="fll">Do you own this project?</label>';
+    h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">';
+    h+='<div class="tag'+(flds.owned==='1'?' s':'')+'" data-own="1" onclick="setOwned(\'1\')" style="cursor:pointer">&#128296; Yes — I own it / have source access</div>';
+    h+='<div class="tag'+(flds.owned==='0'||!flds.owned?' s':'')+'" data-own="0" onclick="setOwned(\'0\')" style="cursor:pointer">&#127760; No — public URL only</div>';
+    h+='</div>';
+    h+='<div class="hint">Owned = you have the GitHub repo / Worker / source, so upgrades can be validated and an implementation plan generated. Public = discovery only, upgrades blocked, confidence capped at 65%.</div></div>';
+    h+='<div class="fld" style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border)"><label class="fll">Cloudflare Worker URL<span class="req-badge">required</span></label><input id="f_worker" type="text" value="'+esc(WORKER_URL)+'" placeholder="https://test-plan-architect.YOURNAME.workers.dev" oninput="WORKER_URL=this.value;localStorage.setItem(\'tpa_worker\',this.value)"/><div class="hint">Paste the URL you get after deploying the Worker. The keys live there, never here.</div></div>';
+    if(srcs.length===0)h='<div class="fallback">No sources selected — inference mode. Claude generates from your description. Add sources in step 2 to raise confidence.</div>'+h;
+  }
+  else if(cur===4){h+=buildSummary();}
+  if(cur===5){h+=buildAccessStep();}
+  document.getElementById('body').innerHTML=h;
+  renderDots();
+}
+function fld(id,label,ph,opt,font){var b=opt?'<span class="optional-badge">'+opt+'</span>':'';var f=font==='Inter'?' style="font-family:inherit"':'';return '<div class="fld"><label class="fll">'+label+b+'</label><input id="f_'+id+'"'+f+' value="'+esc(flds[id])+'" placeholder="'+ph+'" oninput="flds[\''+id+'\']=this.value"/></div>';}
+function fldArea(id,label,ph){return '<div class="fld"><label class="fll">'+label+'</label><textarea id="f_'+id+'" placeholder="'+ph+'" oninput="flds[\''+id+'\']=this.value">'+esc(flds[id])+'</textarea></div>';}
+
+function buildSummary(){
+  var createNodes=[],pine=[];
+  if(has(srcs,'app_url'))createNodes.push('UIPage','Form','Button');
+  if(has(srcs,'github')){createNodes.push('Module','File');pine.push('Commit messages');}
+  if(has(srcs,'jira')){createNodes.push('Feature','UserStory');pine.push('Acceptance criteria');}
+  if(has(srcs,'swagger'))createNodes.push('API','Endpoint');
+  if(has(srcs,'db_schema'))createNodes.push('Table','Column');
+  if(has(srcs,'manual_modules'))createNodes.push('Module','BusinessRule');
+  pine.push('Past bug reports','Existing test cases');
+  var h='';
+  h+='<div class="sum-block"><div class="sum-label"><span class="sum-dot" style="background:var(--neo4j)"></span>Neo4j (MERGE — additive)</div>';
+  if(createNodes.length)createNodes.forEach(function(n){h+='<div class="sum-row"><span class="sum-node">'+n+'</span><span class="sum-status st-create">+ will MERGE</span></div>';});
+  else h+='<div class="sum-row"><span class="sum-node st-infer">Modules inferred by Claude</span><span class="sum-status st-infer">◆ inference</span></div>';
+  h+='</div>';
+  h+='<div class="sum-block"><div class="sum-label"><span class="sum-dot" style="background:var(--ok)"></span>Existing data — protected</div><div class="sum-row"><span class="sum-node">Chef Krish 217 dishes + 254 vectors</span><span class="sum-status st-protect">✓ untouched</span></div></div>';
+  h+='<div class="sum-block"><div class="sum-label"><span class="sum-dot" style="background:var(--claude)"></span>Plan will include</div>';
+  ['Scope (in / out)','Blast radius','Risk + do-not-touch zones','Test strategy','Test cases','Release gates','GATE 2 guardrail check','Exit criteria'].forEach(function(x){h+='<div class="sum-row"><span style="font-size:12px">'+x+'</span><span class="sum-status st-create">✓</span></div>';});
+  if(tests.length)h+='<div class="sum-row" style="border-top:1px solid var(--border);margin-top:4px;padding-top:8px"><span style="font-size:11px;color:var(--muted)">Types: '+tests.join(', ')+'</span></div>';
+  h+='</div>';
+  return h;
+}
+
+function collectStep(s){
+  // Collect inputs from whatever step is currently displayed
+  var ids={
+    3:['app_url','compare_url','appname','desc','change','gh_url','jira_key','jira_issue','mods'],
+    5:['a_jira_url','a_jira_email','a_jira_token','a_gh_repo','a_gh_token','a_gh_base','a_gh_head',
+       'a_api_url','a_api_token','a_swagger','a_staging','a_notes']
+  };
+  (ids[s]||[]).forEach(function(id){
+    var el=document.getElementById(id);
+    if(el) flds[id]=el.value||'';
+  });
+}
+
+function go(d){
+  collectStep(cur);  // Always collect current step's fields
+  if(d===1&&cur===STEPS.length-1){generate();return;}  // Last step = generate
+  if(d===1&&cur<STEPS.length-1)cur++;
+  if(d===-1&&cur>0)cur--;
+  render();window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function skipAccess(){
+  // Skip step 6 — generate with public URL only
+  collectStep(5);  // Still collect in case partially filled
+  generate();
+}
+
+/* ====== loading steps ====== */
+var LSTEPS=["Validating permissions","Building Neo4j graph (MERGE)","Indexing Pinecone memory","Running impact analysis","Generating Claude test plan","Running Gate 2 guardrail"];
+function showLoad(active){
+  var h='';
+  LSTEPS.forEach(function(s,i){
+    var cls=i<active?'done':i===active?'active':'';
+    var icon=i<active?'<div class="load-dot" style="border-color:var(--ok);color:var(--ok)">✓</div>':i===active?'<div class="spin"></div>':'<div class="load-dot">'+(i+1)+'</div>';
+    h+='<div class="load-step '+cls+'">'+icon+'<span>'+s+'</span></div>';
+  });
+  document.getElementById('load-steps').innerHTML=h;
+}
+
+/* ====== call the Worker ====== */
+var lastIntake=null;
+async function generate(extraFlags){
+  if(!WORKER_URL||WORKER_URL.indexOf('YOUR_WORKER_URL')>-1){
+    alert('Paste your Cloudflare Worker URL in step 4 first.');cur=3;render();return;
+  }
+  document.getElementById('wizard').style.display='none';
+  document.getElementById('intro').style.display='none';
+  document.getElementById('err').style.display='none';
+  document.getElementById('results').style.display='none';
+  document.getElementById('loading').style.display='block';
+  document.getElementById('hdr-sub').textContent='Generating…';
+
+  var intake;
+  if(extraFlags&&lastIntake){
+    // Re-submit (e.g. user approved existing nodes) — reuse the same intake + add flags
+    intake=Object.assign({},lastIntake,extraFlags);
+  }else{
+    intake={
+    appName:flds.appname||'Untitled App',
+    appType:(ATYPES.find(function(a){return a.id===atype;})||{}).l||'web',
+    appUrl:flds.app_url||'',
+    compareUrl:flds.compare_url||'',
+    description:flds.desc||'',
+    change:flds.change||'',
+    releaseName:flds.change||'Release',
+    sources:srcs,
+    testTypes:tests,
+    githubRepo:flds.a_gh_repo||flds.gh_url||'',
+    githubToken:flds.a_gh_token||'',
+    compareFrom:flds.a_gh_base||'',
+    compareTo:flds.a_gh_head||'',
+    jiraProjectKey:flds.jira_key||'',
+    jiraIssueKey:flds.jira_issue||'',
+    jiraBaseUrl:flds.a_jira_url||'',
+    jiraEmail:flds.a_jira_email||'',
+    jiraApiToken:flds.a_jira_token||'',
+    apiBaseUrl:flds.a_api_url||'',
+    apiToken:flds.a_api_token||'',
+    swaggerUrl:flds.a_swagger||'',
+    stagingUrl:flds.a_staging||'',
+    accessNotes:flds.a_notes||'',
+    manualModules:flds.mods||'',
+    ownedByUser:flds.owned==='1'
+    };
+    lastIntake=intake;
+  }
+
+  // animate loading steps
+  var li=0;showLoad(0);
+  var timer=setInterval(function(){if(li<LSTEPS.length-1){li++;showLoad(li);}},2500);
+
+  var ctrl=new AbortController();
+  var to=setTimeout(function(){ctrl.abort();},120000); // 2 min hard cap
+
+  try{
+    var res=await fetch(WORKER_URL.replace(/\/$/,'')+'/generate-test-plan',{
+      method:'POST',signal:ctrl.signal,
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(intake)
+    });
+    clearTimeout(to);clearInterval(timer);
+    if(!res.ok){
+      var et;try{et=await res.json();}catch(e){et={error:'HTTP '+res.status};}
+      throw new Error(et.error||('HTTP '+res.status));
+    }
+    var plan=await res.json();
+    if(plan.error)throw new Error(plan.error);
+    plan._meta={name:intake.appName,change:intake.change};
+    finalPlan=plan;
+    showLoad(LSTEPS.length);
+    setTimeout(function(){renderResults(plan);},300);
+  }catch(e){
+    clearTimeout(to);clearInterval(timer);
+    document.getElementById('loading').style.display='none';
+    var msg=e.name==='AbortError'?'The Worker took too long (over 2 minutes). Check the Worker logs with: wrangler tail':e.message;
+    document.getElementById('err').style.display='block';
+    document.getElementById('err').innerHTML='<b>Generation failed:</b> '+esc(msg)+'<br><br><b>Common fixes:</b><br>• Worker URL correct? Test it: open '+esc(WORKER_URL)+'/health in a new tab<br>• Did you set the secret? <code>wrangler secret put ANTHROPIC_API_KEY</code><br>• Is your Anthropic key funded?<br><br><button class="btn btn-back" onclick="backToForm()">← Back to fix</button>';
+  }
+}
+function backToForm(){document.getElementById('err').style.display='none';document.getElementById('wizard').style.display='block';document.getElementById('intro').style.display='block';document.getElementById('hdr-sub').textContent='Tell us about your app → backend builds the graph → generates the plan';cur=3;render();}
+
+/* ====== render the plan ====== */
+function renderResults(p){
+  document.getElementById('loading').style.display='none';
+  var R=document.getElementById('results');R.style.display='block';
+  document.getElementById('hdr-sub').textContent='Test plan generated';
+
+  // NEEDS APPROVAL — no fresh requirement, but app has existing nodes.
+  // Ask the user whether to proceed with the existing graph (any app).
+  if(p&&p.needsApproval){
+    document.getElementById('hdr-sub').textContent='Approval needed';
+    var ap='<div style="background:var(--surface);border:2px solid var(--warn);border-radius:12px;padding:24px;max-width:700px;margin:0 auto">';
+    ap+='<div style="font-size:18px;font-weight:700;color:var(--warn);margin-bottom:10px">&#9888;&#65039; No new requirement found</div>';
+    ap+='<div style="font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.7">'+esc(p.summary)+'</div>';
+    // existing graph chips
+    if(p.existingGraphSummary&&p.existingGraphSummary.modulesInNeo4j&&p.existingGraphSummary.modulesInNeo4j.length){
+      ap+='<div style="margin-bottom:16px;padding:10px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:8px">';
+      ap+='<div style="font-size:11px;font-weight:700;color:var(--neo4j);margin-bottom:6px">EXISTING NEO4J GRAPH — '+esc(String(p.existingGraphSummary.nodeCount||p.existingGraphSummary.modulesInNeo4j.length))+' nodes</div>';
+      p.existingGraphSummary.modulesInNeo4j.forEach(function(m){
+        ap+='<span style="display:inline-block;padding:2px 10px;background:var(--neo4j-dim);border:1px solid var(--neo4j);border-radius:10px;font-size:11px;color:var(--neo4j);margin:2px">'+esc(m)+'</span>';
+      });
+      ap+='<div style="font-size:10px;color:var(--muted);margin-top:6px">Source: '+esc(p.existingGraphSummary.source||'existing graph')+'</div>';
+      ap+='</div>';
+    }
+    if(p.jiraSearched){
+      ap+='<div style="font-size:11px;color:var(--muted);margin-bottom:16px">Jira project '+esc(p.jiraSearched.project||'(none)')+': '+esc(String(p.jiraSearched.storiesFound||0))+' tickets found.</div>';
+    }
+    var opt=p.approvalOptions||{};
+    ap+='<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">';
+    ap+='<button onclick="approveExisting()" style="flex:1;min-width:240px;padding:13px 18px;background:var(--ok);color:#04130c;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer">&#10003; '+esc(opt.proceedLabel||'Yes — generate from existing nodes')+'</button>';
+    ap+='<button onclick="resetAll()" style="flex:1;min-width:240px;padding:13px 18px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;font-size:13px;font-weight:700;cursor:pointer">'+esc(opt.cancelLabel||'No — I\'ll add a requirement first')+'</button>';
+    ap+='</div>';
+    ap+='<div style="margin-top:14px;padding:10px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;font-size:11px;color:var(--muted);line-height:1.6">Note: a baseline plan from existing nodes describes what the app <strong>is</strong>, not validation of a new change. For change validation, add a Jira ticket, description, modules, GitHub diff, or API spec.</div>';
+    ap+='</div>';
+    R.innerHTML=ap;
+    return;
+  }
+
+  // PERMISSION REQUIRED — public URL app + Jira update without credentials
+  if(p&&p.permissionRequired){
+    document.getElementById('hdr-sub').textContent='Access credentials required';
+    var pl='<div style="background:var(--surface);border:2px solid var(--warn);border-radius:12px;padding:24px;max-width:700px;margin:0 auto">';
+    pl+='<div style="font-size:18px;font-weight:700;color:var(--warn);margin-bottom:10px">&#128274; Access Required to Continue</div>';
+    pl+='<div style="font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.7">'+esc(p.summary)+'</div>';
+
+    // Existing graph
+    if(p.existingGraphSummary&&p.existingGraphSummary.modulesInNeo4j&&p.existingGraphSummary.modulesInNeo4j.length){
+      pl+='<div style="margin-bottom:14px;padding:10px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:8px">';
+      pl+='<div style="font-size:11px;font-weight:700;color:var(--neo4j);margin-bottom:6px">EXISTING NEO4J GRAPH (read-only)</div>';
+      p.existingGraphSummary.modulesInNeo4j.forEach(function(m){
+        pl+='<span style="display:inline-block;padding:2px 10px;background:var(--neo4j-dim);border:1px solid var(--neo4j);border-radius:10px;font-size:11px;color:var(--neo4j);margin:2px">'+esc(m)+'</span>';
+      });
+      pl+='<div style="font-size:10px;color:var(--muted);margin-top:6px">Source: '+esc(p.existingGraphSummary.source||'public URL')+'</div>';
+      pl+='</div>';
+    }
+
+    // Pending Jira tickets
+    if(p.jiraStoriesPending&&p.jiraStoriesPending.length){
+      pl+='<div style="margin-bottom:14px">';
+      pl+='<div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">Jira tickets pending (cannot process without access)</div>';
+      p.jiraStoriesPending.forEach(function(s){
+        pl+='<div style="padding:8px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;margin-bottom:4px;font-size:12px">';
+        pl+='<strong style="color:var(--warn)">'+esc(s.key)+'</strong> — '+esc(s.summary);
+        pl+='</div>';
+      });
+      pl+='</div>';
+    }
+
+    // What is required
+    pl+='<div style="font-size:11px;font-weight:700;color:var(--text);margin-bottom:8px">Provide ONE of the following to unlock:</div>';
+    (p.requiredToUnlock||[]).forEach(function(r,i){
+      pl+='<div style="padding:8px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;margin-bottom:5px;font-size:12px;line-height:1.5">';
+      pl+='<span style="color:var(--ok);font-weight:700;margin-right:6px">'+(i+1)+'.</span>'+esc(r);
+      pl+='</div>';
+    });
+
+    pl+='<div style="margin-top:14px;padding:10px 14px;background:var(--ok-dim);border:1px solid var(--ok);border-radius:8px;font-size:11px;color:var(--ok);line-height:1.7">';
+    pl+='<strong>How to provide access:</strong> '+esc(p.howToProvide||'Go to Step 6 (Verify Access) and fill in credentials.')+'</div>';
+
+    // BLOCKED TEST CASES — derived from Jira content only (e.g. SCRUM-18 menu items)
+    if(p.blockedTestCases&&p.blockedTestCases.length){
+      pl+='<div style="margin-top:16px">';
+      pl+='<div style="font-size:11px;font-weight:700;color:var(--warn);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">'+esc(String(p.blockedTestCases.length))+' Blocked test case(s) — traced to Jira, awaiting access</div>';
+      p.blockedTestCases.forEach(function(bc){
+        pl+='<div style="padding:10px 12px;background:var(--surface2);border:1px solid var(--warn);border-radius:8px;margin-bottom:6px">';
+        pl+='<div style="font-size:12px;font-weight:700;color:var(--text)"><span style="color:var(--warn)">&#9940; '+esc(bc.id||'BLOCKED')+'</span> — '+esc(bc.title||'')+'</div>';
+        if(bc.reason){pl+='<div style="font-size:11px;color:var(--muted);margin-top:4px;line-height:1.5">'+esc(bc.reason)+'</div>';}
+        if(bc.sourceRequired&&bc.sourceRequired.length){
+          pl+='<div style="font-size:10px;color:var(--muted);margin-top:5px">Needs: '+esc(bc.sourceRequired.join(' · '))+'</div>';
+        }
+        pl+='</div>';
+      });
+      pl+='</div>';
+    }
+
+    pl+='<button onclick="resetAll()" style="margin-top:14px;padding:12px 22px;background:var(--warn);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer">&#8592; Go back and add credentials</button>';
+    pl+='</div>';
+    R.innerHTML=pl;
+    return;
+  }
+
+  // CLARIFICATION MODE — show questions, no test plan
+  if(p&&p.clarificationNeeded){
+    document.getElementById('hdr-sub').textContent='Clarification required';
+    var cl='<div style="background:var(--surface);border:2px solid var(--danger);border-radius:12px;padding:24px;max-width:700px;margin:0 auto">';
+    cl+='<div style="font-size:18px;font-weight:700;color:var(--danger);margin-bottom:10px">&#9940; Cannot generate test plan</div>';
+    cl+='<div style="font-size:13px;color:var(--muted);margin-bottom:18px;line-height:1.7">'+esc(p.summary)+'</div>';
+    cl+='<div style="font-size:11px;font-weight:700;color:var(--text);margin-bottom:10px;text-transform:uppercase;letter-spacing:.05em">Answer these questions then regenerate:</div>';
+    (p.questionsToAnswer||[]).forEach(function(q,i){
+      cl+='<div style="padding:10px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;margin-bottom:6px;font-size:12px;line-height:1.6">';
+      cl+='<span style="color:var(--neo4j);font-weight:700;margin-right:6px">'+(i+1)+'.</span>'+esc(q)+'</div>';
+    });
+    cl+='<div style="margin-top:16px;padding:12px 14px;background:var(--ok-dim);border:1px solid var(--ok);border-radius:8px;font-size:11px;color:var(--ok);line-height:1.7">';
+    cl+='<strong>How to fix:</strong> Go back to Step 4 and fill in <strong>Module names</strong> with your confirmed modules ';
+    cl+='(e.g. Login, Portfolio, Buy Order, Sell Order). Optionally add GitHub repo or Swagger URL in Step 6. Then generate again.';
+    cl+='</div>';
+    cl+='<button onclick="resetAll()" style="margin-top:16px;padding:12px 22px;background:var(--neo4j);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer">&#8592; Go back and answer questions</button>';
+    cl+='</div>';
+    R.innerHTML=cl;
+    return;
+  }
+  var conf=p.confidence>1?p.confidence/100:(p.confidence||0.5);
+  var hall=p.hallucinationScore||0.1;
+  var C=226.2;
+  var g2=p.gate2||{triggered:false,riskAreasTouched:[],warning:'',requiredChecks:[]};
+
+  var h='';
+  // confidence + sources
+  h+='<div class="rcard"><div class="rhead"><div class="dot2" style="background:var(--ok)"></div><h3>Test Plan — '+esc((p._meta&&p._meta.name)||'App')+'</h3></div><div class="rbody"><div class="gauge-row">';
+  h+='<div class="gauge"><svg width="90" height="90" viewBox="0 0 90 90"><circle class="gauge-track" cx="45" cy="45" r="36"></circle><circle class="gauge-fill" cx="45" cy="45" r="36" stroke-dasharray="226.2" stroke-dashoffset="'+(C*(1-conf))+'" stroke="'+(conf>=.85?'var(--ok)':conf>=.7?'var(--warn)':'var(--claude)')+'"></circle></svg><div class="gauge-txt"><div class="gauge-pct">'+Math.round(conf*100)+'%</div><div class="gauge-lbl">Confidence</div></div></div>';
+  h+='<div class="gauge"><svg width="90" height="90" viewBox="0 0 90 90"><circle class="gauge-track" cx="45" cy="45" r="36"></circle><circle class="gauge-fill" cx="45" cy="45" r="36" stroke-dasharray="226.2" stroke-dashoffset="'+(C*(1-hall))+'" stroke="var(--danger)"></circle></svg><div class="gauge-txt"><div class="gauge-pct" style="color:var(--danger)">'+Math.round(hall*100)+'%</div><div class="gauge-lbl">Hallucination</div></div></div>';
+  h+='<div><div class="src-pills">';
+  (p.sourcesUsed||[]).forEach(function(s){var cls=/neo4j/i.test(s)?'sp-neo4j':/pine/i.test(s)?'sp-pine':'sp-claude';h+='<div class="src-pill '+cls+'">'+esc(s)+'</div>';});
+  h+='</div><div style="font-size:11px;color:var(--muted);margin-top:10px;line-height:1.6">'+esc(p.summary||'')+'</div>';
+  h+='<div style="font-size:11px;color:var(--muted);margin-top:8px">Neo4j: '+(p.neo4jSummary?p.neo4jSummary.nodesCreatedOrMerged:0)+' nodes / '+(p.neo4jSummary?p.neo4jSummary.relationshipsCreatedOrMerged:0)+' rels merged · Pinecone: '+(p.pineconeSummary?p.pineconeSummary.matchesReturned:0)+' matches</div>';
+
+  // ── STEP 2: DOMAIN BADGE ────────────────────────────────────────────────────
+  if(p.domain&&p.domain.name){
+    var dm=p.domain;var dconf=Math.round((dm.confidence||0)*100);
+    var dpill=dconf>=75?'':'dconf<50?\'low\':\'medium\'';dpill=dconf>=75?'':dconf>=50?'medium':'low';
+    h+='<div class="domain-badge-card"><div class="domain-badge-emoji">'+esc(dm.emoji||'🖥️')+'</div>';
+    h+='<div class="domain-badge-body"><p class="domain-badge-title">'+esc(dm.name);
+    h+='<span class="domain-confidence-pill '+dpill+'">'+dconf+'% confidence</span></p>';
+    if((dm.signals||[]).length){h+='<div class="domain-signals-row">';(dm.signals||[]).slice(0,8).forEach(function(s){h+='<span class="domain-signal-chip">'+esc(s)+'</span>';});h+='</div>';}
+    if((dm.appliedStandards||[]).length){h+='<div class="domain-standards-row"><strong>Applied:</strong> '+esc((dm.appliedStandards||[]).join(' · '))+'</div>';}
+    if(dm.warning){h+='<div class="domain-standards-row" style="color:var(--warn)"><strong>Warning:</strong> '+esc(dm.warning)+'</div>';}
+    h+='</div></div>';
+  }
+  // ── END DOMAIN BADGE ────────────────────────────────────────────────────────
+
+  // ── SINGLE AUTHORITATIVE ACCESS BADGE ─────────────────────────────────────
+  // Uses plan.accessDecision (the Worker's final decision).
+  // Falls back to plan.appClassification for plans generated before this fix.
+  // Never shows two conflicting badges.
+  var ad=p.accessDecision||null;
+  var finalLevel=ad?ad.finalAccessLevel:(p.appClassification?(p.appClassification.canValidateUpgrade?'OWNED_VERIFIED':'PUBLIC_URL_ONLY'):'DESCRIPTION_ONLY');
+  var badgeColor,badgeBg,badgeMsg;
+  if(finalLevel==='OWNED_VERIFIED'){
+    badgeColor='var(--ok)';badgeBg='var(--ok-dim)';
+    badgeMsg=ad?esc(ad.uiMessage):'✅ Owned project verified. Implementation allowed.';
+  } else if(finalLevel==='CLAIMED_OWNED_UNVERIFIED'){
+    badgeColor='var(--warn)';badgeBg='var(--surface2)';
+    badgeMsg='⚠️ Ownership claimed but not verified. Public/description-only testing allowed. Implementation and Neo4j writes are blocked until source/API/admin/GitHub access is verified.';
+  } else if(finalLevel==='BLOCKED_NEEDS_SOURCE_ACCESS'){
+    badgeColor='var(--danger)';badgeBg='var(--danger-dim)';
+    badgeMsg='🔒 Blocked — source access required. Provide GitHub, API, admin, or Neo4j-verified ownership to proceed.';
+  } else if(finalLevel==='PUBLIC_URL_ONLY'){
+    badgeColor='var(--muted)';badgeBg='var(--surface2)';
+    badgeMsg='🌐 Public URL only. Discovery and black-box tests allowed. Upgrades, implementation plans, and Neo4j writes are blocked.';
+  } else {
+    badgeColor='var(--muted)';badgeBg='var(--surface2)';
+    badgeMsg='📝 Description only — no verified access. Tests are grounded in provided text only.';
+  }
+  h+='<div style="margin-top:10px;padding:9px 13px;border-radius:8px;font-size:11px;line-height:1.6;border:1px solid '+badgeColor+';background:'+badgeBg+';color:'+badgeColor+'">';
+  h+=badgeMsg;
+  if(ad&&ad.strongSignalCount!=null&&ad.strongSignalCount>0){
+    h+='<span style="color:var(--muted)"> · '+ad.strongSignalCount+' verified signal'+(ad.strongSignalCount>1?'s':'')+'</span>';
+  }
+  if(ad&&ad.confidenceCap!=null){
+    h+='<span style="color:var(--muted)"> · Confidence capped at '+ad.confidenceCap+'%</span>';
+  }
+  h+='</div>';
+  // ── END SINGLE AUTHORITATIVE ACCESS BADGE ─────────────────────────────────
+  // GitHub diff summary
+  if(p.githubDiffSummary&&p.githubDiffSummary.ok){
+    var gd=p.githubDiffSummary;
+    h+='<div style="font-size:11px;margin-top:6px;padding:8px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:6px">';
+    h+='<span style="color:var(--ok);font-weight:700">⑂ GitHub diff: </span>';
+    h+=esc(gd.filesChanged)+' files changed · '+esc(gd.totalCommits)+' commit(s)';
+    if(gd.base){h+=' · '+esc(gd.base)+'...'+esc(gd.head||'HEAD');}
+    if(gd.moduleHints&&gd.moduleHints.length){h+='<br><span style="color:var(--muted)">Modules inferred: </span>'+esc(gd.moduleHints.join(', '));}
+    if(gd.commits&&gd.commits.length){
+      h+='<details style="margin-top:6px"><summary style="cursor:pointer;font-size:10px;color:var(--muted)">▶ '+gd.commits.length+' commit message(s)</summary>';
+      gd.commits.forEach(function(c){h+='<div style="font-size:10px;color:var(--muted);padding:2px 0">• '+esc(c)+'</div>';});
+      h+='</details>';
+    }
+    h+='</div>';
+  }
+  if(p.neo4jSummary&&p.neo4jSummary.error){h+='<div style="font-size:11px;color:var(--danger);margin-top:6px;padding:8px 10px;background:var(--danger-dim);border-radius:6px;border:1px solid var(--danger)">⚠ Neo4j error: '+esc(p.neo4jSummary.error)+'<br><span style="color:var(--muted)">Fix: check NEO4J_QUERY_URL is the Cypher URL (not the GraphQL URL). It must end in /db/neo4j/query/v2 or /db/neo4j/tx/commit</span></div>';}
+  h+='</div></div></div></div>';
+
+  // ── GATE 2 banner — 3-tier access level system ──
+  var av = p.accessVerification || {};
+  var g2Level = (g2.accessLevel || av.accessLevel || 'PUBLIC_URL_ONLY');
+  var g2IsPublic  = g2Level === 'PUBLIC_URL_ONLY';
+  var g2IsPartial = g2Level === 'PARTIAL_ACCESS';
+  var g2IsFull    = g2Level === 'VERIFIED_FULL_ACCESS';
+
+  // Access Verification Summary section
+  if(av.verifiedSystems){
+    h+='<div class="rcard"><div class="rhead"><div class="dot2" style="background:var(--neo4j)"></div><h3>Access Verification Summary</h3></div><div class="rbody">';
+
+    // External access badge — based ONLY on user-provided external credentials
+    var badgeText  = g2IsFull  ? '🔑 FULL EXTERNAL ACCESS — verified credentials'
+                   : g2IsPartial ? '🟡 PARTIAL EXTERNAL ACCESS — one system verified'
+                   : '🌐 PUBLIC URL ONLY — no verified external app access';
+    var badgeStyle = g2IsFull  ? 'background:var(--ok-dim);border-color:var(--ok);color:var(--ok)'
+                   : g2IsPartial ? 'background:var(--warn-dim);border-color:var(--warn);color:var(--warn)'
+                   : 'background:var(--danger-dim);border-color:var(--danger);color:var(--danger)';
+    h+='<div style="padding:8px 14px;border-radius:8px;border:1px solid;font-size:12px;font-weight:700;margin-bottom:14px;'+badgeStyle+'">'+badgeText+'</div>';
+
+    // ── EXTERNAL credentials (user-provided per app) ──
+    h+='<div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">External app credentials (user-provided)</div>';
+    var extSystems = {jira:'Jira', github:'GitHub', api:'API / Swagger'};
+    h+='<div style="margin-bottom:14px">';
+    Object.keys(extSystems).forEach(function(k){
+      var s = av.verifiedSystems[k] || {status:'not_provided'};
+      var sc   = s.status==='connected' ? 'sys-ok'
+               : s.status==='not_provided' ? 'sys-na'
+               : 'sys-fail';
+      var icon = s.status==='connected' ? '✓'
+               : s.status==='not_provided' ? '—'
+               : '✗';
+      // For not_provided: show "not provided" not "invalid" or an error code
+      var statusText = s.status==='not_provided' ? 'not provided'
+                     : s.status==='connected' ? s.status
+                     : s.status.replace(/_/g,' ');
+      var detail = (s.status!=='not_provided' && s.details) ? ' — '+esc(s.details.slice(0,80)) : '';
+      h+='<div class="av-row"><span class="av-label">'+extSystems[k]+'</span><span class="'+sc+'">'+icon+' '+esc(statusText)+detail+'</span></div>';
+    });
+    h+='</div>';
+
+    // ── INTERNAL systems (owner's QA knowledge base — always connected) ──
+    h+='<div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">Internal QA knowledge (owner&#39;s systems)</div>';
+    h+='<div style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:10px 12px;margin-bottom:14px;font-size:11px;color:var(--muted)">';
+    h+='<div style="color:var(--neo4j);font-weight:600;margin-bottom:4px">&#x2139; These are the owner&#39;s internal tools &#8212; not proof of access to the app under test</div>';
+    var intSystems = {neo4jRead:'Neo4j (graph knowledge)', neo4jWrite:'Neo4j (write)', pinecone:'Pinecone (vector search)'};
+    Object.keys(intSystems).forEach(function(k){
+      var s = av.verifiedSystems[k] || {status:'not_provided'};
+      var icon = s.status==='connected' ? '✓' : '—';
+      var col  = s.status==='connected' ? 'var(--ok)' : 'var(--muted)';
+      h+='<div style="color:'+col+';margin-top:3px">'+icon+' '+intSystems[k]+(s.details?' — '+esc(s.details):'')+'</div>';
+    });
+    h+='</div>';
+
+    // Allowed capabilities
+    if(av.allowedCapabilities&&av.allowedCapabilities.length){
+      h+='<div style="font-size:11px;color:var(--ok);margin-bottom:6px"><strong>Allowed test modes:</strong> '+esc(av.allowedCapabilities.join(' · '))+'</div>';
+    }
+    // Blocked capabilities
+    if(av.blockedCapabilities&&av.blockedCapabilities.length){
+      h+='<div style="font-size:11px;color:var(--danger)">';
+      h+='<strong>Blocked — credentials required:</strong><br>';
+      av.blockedCapabilities.slice(0,6).forEach(function(b){ h+='• '+esc(b)+'<br>'; });
+      h+='</div>';
+    }
+    h+='</div></div>';
+  }
+
+  // Gate 2 risk banner
+  var g2BgClass = g2IsPublic ? 'g2-warn' : (g2.triggered ? 'g2-warn' : 'g2-ok');
+  var g2Icon = g2IsPublic ? '🔒' : g2IsPartial ? '🟡' : (g2.triggered ? '⚠' : '✓');
+  var g2Label = g2IsPublic ? 'Gate 2 — Access boundary triggered' : g2IsPartial ? 'Gate 2 — Partial access' : (g2.triggered ? 'Gate 2 — Guardrail triggered' : 'Gate 2 — All clear');
+  h+='<div class="gate2-banner '+g2BgClass+'">';
+  h+='<div class="g2-title">'+g2Icon+' '+g2Label+'</div>';
+  h+='<div style="font-size:12px;line-height:1.6;margin-bottom:8px">'+esc(g2.warning)+'</div>';
+  if(g2.backendCasesBlocked&&g2.backendCasesBlocked.length){
+    h+='<div style="font-size:11px;padding:8px 10px;background:var(--danger-dim);border-radius:6px;margin-bottom:8px;color:var(--danger)">⛔ Cannot execute without verified API access: '+esc(g2.backendCasesBlocked.join(', '))+'</div>';
+  }
+  if(g2.requiredChecks&&g2.requiredChecks.length){g2.requiredChecks.forEach(function(c){h+='<div class="g2-check">• '+esc(c)+'</div>';});}
+  h+='</div>';
+
+  // dummy test data
+  if(p.dummyTestData){h+='<div class="rcard"><div class="rhead"><div class="dot2" style="background:var(--warn)"></div><h3>Dummy test identity (used in form/login steps)</h3></div><div class="rbody"><div class="dummy-box">name: '+esc(p.dummyTestData.name)+'<br>email: '+esc(p.dummyTestData.email)+'<br>phone: '+esc(p.dummyTestData.phone)+'</div></div></div>';}
+
+  // scope
+  if(p.scope){h+='<div class="rcard"><div class="rhead"><div class="dot2" style="background:var(--text)"></div><h3>1 · Scope</h3></div><div class="rbody"><div class="scope-grid"><div class="scope-col"><h4 style="color:var(--ok)">In scope</h4>'+(p.scope.inScope||[]).map(function(x){return '<div class="scope-item scope-in">'+esc(x)+'</div>';}).join('')+'</div><div class="scope-col"><h4 style="color:var(--muted)">Out of scope</h4>'+(p.scope.outOfScope||[]).map(function(x){return '<div class="scope-item scope-out">'+esc(x)+'</div>';}).join('')+'</div></div></div></div>';}
+
+  // blast radius — layer-aware visual
+  if(p.blastRadius){
+    var br=p.blastRadius;
+    var chain=br.impactChain||[];
+    var byHop={1:[],2:[],3:[]};
+    chain.forEach(function(c){var hp=c.hop||1;if(byHop[hp])byHop[hp].push(c);});
+
+    // Layer colour map
+    var LAYER_COLOR={
+      'Frontend':'#4A9DFF','Backend':'#EB8B4D','Database':'#22D3A5',
+      'API':'#A05BE0','Worker':'#00B8D4','Cache':'#F5A623',
+      'Neo4j':'#00B8D4','Pinecone':'#A05BE0','Unknown':'#7A879E'
+    };
+    var LAYER_BG={
+      'Frontend':'#0D1F35','Backend':'#2A1809','Database':'#0A2820',
+      'API':'#1C1030','Worker':'#08252C','Cache':'#2A1E08',
+      'Neo4j':'#08252C','Pinecone':'#1C1030','Unknown':'#1D2430'
+    };
+
+    function layerBadge(layer){
+      var l=layer||'Unknown';
+      var col=LAYER_COLOR[l]||LAYER_COLOR.Unknown;
+      var bg=LAYER_BG[l]||LAYER_BG.Unknown;
+      return '<span style="font-size:9px;font-weight:700;padding:2px 7px;border-radius:10px;border:1px solid '+col+';color:'+col+';background:'+bg+';margin-left:5px">'+l+'</span>';
+    }
+
+    // Build center box
+    var bh='<div style="margin-bottom:14px">';
+    bh+='<div class="blast-center" style="margin-bottom:6px">⦿ '+esc(br.centerModule||'change')+'</div>';
+    if(br.changeType){bh+='<div style="font-size:11px;color:var(--muted);margin-left:4px">'+esc(br.changeType)+'</div>';}
+    bh+='</div>';
+
+    // Hop-by-hop rows
+    [1,2,3].forEach(function(hop){
+      if(!byHop[hop].length) return;
+      bh+='<div style="margin-bottom:10px">';
+      bh+='<div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">'+'→'.repeat(hop)+' Hop '+hop+' — '+(hop===1?'DIRECTLY impacted':hop===2?'indirectly impacted':'downstream')+' ('+byHop[hop].length+' module'+(byHop[hop].length>1?'s':'')+')</div>';
+      bh+='<div style="display:flex;flex-direction:column;gap:6px">';
+      byHop[hop].forEach(function(c){
+        var sev=c.severity||'MEDIUM';
+        var sevCol=sev==='HIGH'?'var(--danger)':sev==='MEDIUM'?'var(--warn)':'var(--muted)';
+        var sevBg=sev==='HIGH'?'var(--danger-dim)':sev==='MEDIUM'?'var(--warn-dim)':'var(--surface2)';
+        var accessFlag=c.needsAccess===false?'':
+          (g2.isPublicOnly?'<span style="font-size:9px;color:var(--warn);margin-left:6px">🔒 needs access</span>':'');
+        bh+='<div style="display:flex;align-items:flex-start;gap:10px;padding:9px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px">';
+        bh+='<div style="flex:1">';
+        bh+='<div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-bottom:3px">';
+        bh+='<span style="font-size:12px;font-weight:600">'+esc(c.module)+'</span>';
+        bh+=layerBadge(c.layer);
+        bh+=accessFlag;
+        bh+='</div>';
+        if(c.reason){bh+='<div style="font-size:11px;color:var(--muted);line-height:1.5">'+esc(c.reason)+'</div>';}
+        bh+='</div>';
+        bh+='<div style="flex-shrink:0;padding:3px 8px;border-radius:6px;font-size:10px;font-weight:700;background:'+sevBg+';color:'+sevCol+'">'+sev+'</div>';
+        bh+='</div>';
+      });
+      bh+='</div></div>';
+    });
+
+    // Layer summary grid
+    if(br.layerSummary){
+      var layers=Object.keys(br.layerSummary).filter(function(k){return br.layerSummary[k]&&br.layerSummary[k].length;});
+      if(layers.length){
+        bh+='<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">';
+        bh+='<div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">Impact by layer</div>';
+        bh+='<div style="display:flex;flex-wrap:wrap;gap:8px">';
+        layers.forEach(function(layer){
+          var mods=br.layerSummary[layer];
+          var col=LAYER_COLOR[layer]||LAYER_COLOR.Unknown;
+          var bg=LAYER_BG[layer]||LAYER_BG.Unknown;
+          bh+='<div style="padding:8px 12px;border:1px solid '+col+';background:'+bg+';border-radius:8px;min-width:110px">';
+          bh+='<div style="font-size:10px;font-weight:700;color:'+col+';margin-bottom:4px">'+layer+'</div>';
+          mods.forEach(function(m){bh+='<div style="font-size:10px;color:var(--muted)">• '+esc(m)+'</div>';});
+          bh+='</div>';
+        });
+        bh+='</div></div>';
+      }
+    }
+
+    h+='<div class="rcard"><div class="rhead"><div class="dot2" style="background:var(--neo4j)"></div><h3>2 · Blast radius — '+(br.totalImpacted||chain.length)+' modules across '+(Object.keys(byHop).filter(function(k){return byHop[k].length;}).length)+' hops</h3></div><div class="rbody">'+bh+'</div></div>';
+  }
+
+  // risk + do not touch
+  h+='<div class="rcard"><div class="rhead"><div class="dot2" style="background:var(--danger)"></div><h3>3 · Risk &amp; do-not-touch</h3></div><div class="rbody"><div class="sec-title">Impacted modules</div>';
+  var mc={HIGH:'var(--danger)',MEDIUM:'var(--warn)',LOW:'var(--ok)'};
+  (p.impactAnalysis||[]).forEach(function(m){var rk=(m.riskScore>=8?'HIGH':m.riskScore>=5?'MEDIUM':'LOW');h+='<div class="mod-row"><div class="mod-name">'+esc(m.module)+'</div><div class="mod-bar-bg"><div class="mod-bar" style="width:'+((m.riskScore||5)*10)+'%;background:'+mc[rk]+'"></div></div><div class="mod-score" style="color:'+mc[rk]+'">'+(typeof m.riskScore==='number'?m.riskScore.toFixed(1):'—')+'</div><div class="mod-basis">'+esc(m.reason||'')+'</div></div>';});
+  if(p.doNotTouch&&p.doNotTouch.length){h+='<div class="sec-title" style="color:var(--danger)">⛔ Do NOT touch</div>';p.doNotTouch.forEach(function(d){h+='<div class="dnt-item"><span style="color:var(--danger)">⛔</span><div><div class="dnt-mod">'+esc(d.module)+'</div><div class="dnt-reason">'+esc(d.reason)+'</div></div></div>';});}
+  h+='</div></div>';
+
+  // strategy
+  if(p.testStrategy&&p.testStrategy.length){h+='<div class="rcard"><div class="rhead"><div class="dot2" style="background:var(--text)"></div><h3>4 · Test strategy</h3></div><div class="rbody">';p.testStrategy.forEach(function(t){h+='<div class="strat-row"><div class="strat-type">'+esc(t.type)+'</div><div class="strat-desc">'+esc(t.approach)+'</div></div>';});h+='</div></div>';}
+
+  // test cases
+  // ── CRAWL QUALITY / EVIDENCE WARNING ──────────────────────────────────────
+  if(p.crawlQuality && (p.crawlQuality.quality || (p.crawlQuality.warnings||[]).length)){
+    var cq=p.crawlQuality;
+    var cqColor=cq.quality==='HIGH'?'var(--ok)':cq.quality==='MEDIUM'?'var(--warn)':'var(--danger)';
+    h+='<div class="rcard"><div class="rhead"><div class="dot2" style="background:'+cqColor+'"></div><h3>Evidence Quality — Crawl '+esc(cq.quality||'UNKNOWN')+'</h3></div><div class="rbody">';
+    if((cq.warnings||[]).length){(cq.warnings||[]).forEach(function(w){h+='<div class="exit-item"><span style="color:'+cqColor+'">▸</span><span>'+esc(w)+'</span></div>';});}
+    else{h+='<div class="exit-item"><span style="color:var(--ok)">✓</span><span>Crawl evidence looks usable for public UI planning.</span></div>';}
+    h+='</div></div>';
+  }
+
+  // ── STEP 2: REQUIREMENT GAPS ────────────────────────────────────────────────
+  if((p.requirementGaps||[]).length){
+    var gaps=p.requirementGaps;
+    h+='<div class="req-gaps-card"><div class="req-gaps-header"><h3 class="req-gaps-title">⚠️ Requirement Gaps</h3><span class="req-gaps-count">'+gaps.length+' gap'+(gaps.length!==1?'s':'')+'</span></div>';
+    gaps.forEach(function(g){
+      var sev=(g.severity||'MEDIUM').toUpperCase();
+      h+='<div class="req-gap-item"><span class="req-gap-id">'+esc(g.id||'GAP')+'</span>';
+      h+='<div class="req-gap-body"><p class="req-gap-text">'+esc(g.gap||'')+'</p>';
+      if(g.question){h+='<p class="req-gap-question">'+esc(g.question)+'</p>';}
+      h+='</div><span class="severity-badge severity-'+sev+'">'+sev+'</span></div>';
+    });
+    h+='</div>';
+  }
+
+  // ── STEP 2: DEVELOPER IMPROVEMENTS ─────────────────────────────────────────
+  if((p.developerFeedback||[]).length){
+    var dfb=p.developerFeedback;
+    var dfbSorted=[].concat(dfb).sort(function(a,b){var o={HIGH:0,MEDIUM:1,LOW:2};return (o[(a.priority||'MEDIUM').toUpperCase()]||1)-(o[(b.priority||'MEDIUM').toUpperCase()]||1);});
+    h+='<div class="dev-improvements-card"><div class="dev-improvements-header"><h3 class="dev-improvements-title">💡 Developer Improvements</h3><span class="dev-improvements-count">'+dfb.length+' suggestion'+(dfb.length!==1?'s':'')+'</span></div>';
+    dfbSorted.forEach(function(item){
+      var pri=(item.priority||'MEDIUM').toUpperCase();
+      h+='<div class="dev-improvement-item"><span style="font-size:1rem;flex-shrink:0;margin-top:1px">💡</span>';
+      h+='<div class="dev-improvement-body"><p class="dev-improvement-suggestion">'+esc(item.suggestion||'')+'</p>';
+      if(item.reason){h+='<p class="dev-improvement-reason">'+esc(item.reason)+'</p>';}
+      h+='</div><span class="priority-badge priority-'+pri+'">'+pri+'</span></div>';
+    });
+    h+='</div>';
+  }
+  // ── END STEP 2 PRE-TEST SECTIONS ────────────────────────────────────────────
+
+  h+='<div class="rcard"><div class="rhead"><div class="dot2" style="background:var(--text)"></div><h3>5 · Test cases ('+(p.testCases||[]).length+')</h3></div><div style="padding:0 0 4px"><div class="tc-head"><span>ID</span><span>Scenario</span><span>Risk</span><span>Mode</span><span>Conf</span></div>';
+  var br2={HIGH:'bh',MEDIUM:'bm',LOW:'bl'};
+  (p.testCases||[]).forEach(function(tc,i){
+    var execLabel=tc.executability||'';
+    var execIcons={Executable:'✅',Blocked:'❌',Suggested:'💡'};
+    var execTag=execLabel?('<span class="exec-tag exec-'+execLabel+'">'+(execIcons[execLabel]||'💡')+' '+execLabel+'</span>'+(execLabel==='Blocked'&&tc.blockedReason?'<span class="blocked-reason">⚠ '+esc(tc.blockedReason)+'</span>':'')):'';
+    h+='<div class="tc-row"><div class="tc-id">'+esc(tc.id)+'</div><div><div class="tc-name">'+esc(tc.scenario)+execTag+'</div><div class="tc-mod">'+esc(tc.module||'')+(tc.sourceReason?' · '+esc(tc.sourceReason):'')+'</div><div class="steps-toggle" onclick="var s=document.getElementById(\'st'+i+'\');s.style.display=s.style.display===\'block\'?\'none\':\'block\'">▶ steps</div><ul class="steps-list" id="st'+i+'">'+(tc.steps||[]).map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+(tc.expectedResult?'<li style="color:var(--ok)">Expected: '+esc(tc.expectedResult)+'</li>':'')+'</ul></div><div><span class="badge '+(br2[tc.risk]||'bm')+'">'+esc(tc.risk)+'</span></div><div><span class="badge '+(/auto/i.test(tc.mode)?'ba':'bman')+'">'+esc(tc.mode)+'</span></div><div style="font-family:monospace;font-size:11px;color:'+((tc.confidence||0)>=.85?'var(--ok)':'var(--warn)')+'">'+(tc.confidence?Math.round(tc.confidence*100)+'%':'—')+'</div></div>';
+  });
+  h+='</div></div>';
+
+  // release readiness
+  if(p.releaseReadiness){
+    var rr=p.releaseReadiness;var rrScore=Number(rr.score||0);
+    var rrColor=rrScore>=80?'var(--ok)':rrScore>=60?'var(--warn)':'var(--danger)';
+    h+='<div class="rcard"><div class="rhead"><div class="dot2" style="background:'+rrColor+'"></div><h3>6 · Release readiness — '+rrScore+'%</h3></div><div class="rbody">';
+    h+='<div style="font-size:13px;font-weight:700;color:'+rrColor+';margin-bottom:8px">'+esc(rr.recommendation||'Review required')+'</div>';
+    if((rr.blockers||[]).length){(rr.blockers||[]).forEach(function(b){h+='<div class="exit-item"><span style="color:'+rrColor+'">▸</span><span>'+esc(b)+'</span></div>';});}
+    h+='</div></div>';
+  }
+
+  // release gates
+  if(p.releaseGates&&p.releaseGates.length){h+='<div class="rcard"><div class="rhead"><div class="dot2" style="background:var(--warn)"></div><h3>7 · Release gates</h3></div><div class="rbody">';p.releaseGates.forEach(function(g){h+='<div class="exit-item"><span style="color:var(--warn)">▸</span><span>'+esc(g)+'</span></div>';});h+='</div></div>';}
+
+  // exit criteria
+  if(p.exitCriteria&&p.exitCriteria.length){h+='<div class="rcard"><div class="rhead"><div class="dot2" style="background:var(--ok)"></div><h3>7 · Exit criteria</h3></div><div class="rbody">';p.exitCriteria.forEach(function(c){h+='<div class="exit-item"><span style="color:var(--ok)">✓</span><span>'+esc(c)+'</span></div>';});h+='</div></div>';}
+
+  // ── BA PLANNING MODE SECTIONS ─────────────────────────────────────────────
+  var isPlanMode=p.planningMode==='REQUIREMENT_INTELLIGENCE'||p.planningMode==='REQUIREMENT_PLANNING';
+
+  // ── URL COMPARISON MODE ────────────────────────────────────────────────────
+  var isCompareMode=p.planningMode==='URL_COMPARISON';
+  if(isCompareMode){
+    h+='<div class="rcard"><div class="rbody">';
+    h+='<div class="sec-title">Comparison Overview</div>';
+    h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">';
+    h+='<div style="padding:10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;font-size:11px"><div style="color:var(--muted);margin-bottom:4px">BASELINE</div><code style="color:var(--text);word-break:break-all">'+esc(p.baselineUrl||'')+'</code></div>';
+    h+='<div style="padding:10px 12px;background:var(--surface2);border:1px solid var(--ok);border-radius:8px;font-size:11px"><div style="color:var(--muted);margin-bottom:4px">CANDIDATE</div><code style="color:var(--ok);word-break:break-all">'+esc(p.candidateUrl||'')+'</code></div>';
+    h+='</div>';
+    if(p.accessNote){h+='<div style="padding:8px 12px;border-radius:6px;border:1px solid var(--muted);font-size:11px;color:var(--muted);margin-bottom:10px">'+esc(p.accessNote)+'</div>';}
+    h+='</div></div>';
+
+    // Observed areas comparison table
+    if((p.observedAreas||[]).length){
+      h+='<div class="rcard"><div class="rbody"><div class="sec-title">Observed Areas to Compare</div>';
+      h+='<table style="width:100%;border-collapse:collapse;font-size:11px;margin-top:6px">';
+      h+='<tr style="background:var(--surface2)"><th style="padding:7px 10px;text-align:left;border:1px solid var(--border)">Area</th><th style="padding:7px 10px;text-align:left;border:1px solid var(--border)">Baseline Expected</th><th style="padding:7px 10px;text-align:left;border:1px solid var(--border)">Candidate Expected</th><th style="padding:7px 10px;border:1px solid var(--border)">Risk</th><th style="padding:7px 10px;text-align:left;border:1px solid var(--border)">Test Needed</th></tr>';
+      p.observedAreas.forEach(function(a){
+        var rc=a.risk==='HIGH'?'var(--danger)':a.risk==='MEDIUM'?'var(--warn)':'var(--muted)';
+        h+='<tr><td style="padding:6px 10px;border:1px solid var(--border);font-weight:600;color:var(--text)">'+esc(a.area||'')+'</td>';
+        h+='<td style="padding:6px 10px;border:1px solid var(--border);color:var(--muted)">'+esc(a.baseline||'')+'</td>';
+        h+='<td style="padding:6px 10px;border:1px solid var(--border);color:var(--muted)">'+esc(a.candidate||'')+'</td>';
+        h+='<td style="padding:6px 10px;border:1px solid var(--border);text-align:center;color:'+rc+';font-weight:700">'+esc(a.risk||'')+'</td>';
+        h+='<td style="padding:6px 10px;border:1px solid var(--border);color:var(--text)">'+esc(a.testNeeded||'')+'</td></tr>';
+      });
+      h+='</table></div></div>';
+    }
+
+    // Blocked capabilities
+    if((p.blockedCapabilities||[]).length){
+      h+='<div class="rcard"><div class="rbody"><div class="sec-title">🔒 Blocked Capabilities (Public URL Only)</div>';
+      p.blockedCapabilities.forEach(function(b){h+='<div style="padding:5px 10px;background:var(--surface2);border-left:3px solid var(--danger);border-radius:4px;margin-bottom:5px;font-size:12px;color:var(--muted)">'+esc(b)+'</div>';});
+      h+='</div></div>';
+    }
+  }
+  // ── END URL COMPARISON MODE ───────────────────────────────────────────────
+
+  // ── BA PLANNING MODE SECTIONS ─────────────────────────────────────────────
+  if(isPlanMode){
+    // 8: Requirement Traceability Matrix
+    if(p.requirementTraceabilityMatrix&&p.requirementTraceabilityMatrix.length){
+      h+='<div class="rcard"><div class="rhead"><div class="dot2" style="background:var(--jira,#4A9DFF)"></div><h3>8 · Requirement Traceability Matrix</h3></div><div class="rbody">';
+      h+='<table style="width:100%;border-collapse:collapse;font-size:11px;margin-top:4px">';
+      h+='<tr style="background:var(--surface2)"><th style="padding:7px 10px;text-align:left;border:1px solid var(--border)">Req ID</th><th style="padding:7px 10px;text-align:left;border:1px solid var(--border)">Requirement</th><th style="padding:7px 10px;text-align:left;border:1px solid var(--border)">Test Cases</th><th style="padding:7px 10px;text-align:left;border:1px solid var(--border)">Coverage</th></tr>';
+      p.requirementTraceabilityMatrix.forEach(function(r){
+        var cColor=r.coverageStatus==='Mapped'?'var(--ok)':r.coverageStatus==='Partial'?'var(--warn)':'var(--danger)';
+        var cIcon=r.coverageStatus==='Mapped'?'✅':r.coverageStatus==='Partial'?'⚠️':'❌';
+        h+='<tr><td style="padding:6px 10px;border:1px solid var(--border);font-family:monospace;color:var(--muted);white-space:nowrap">'+esc(r.requirementId||'')+'</td>';
+        h+='<td style="padding:6px 10px;border:1px solid var(--border);color:var(--text)">'+esc((r.requirementText||'').slice(0,90))+(r.source?'<br><span style="font-size:10px;color:var(--muted)">'+esc(r.source)+'</span>':'')+'</td>';
+        h+='<td style="padding:6px 10px;border:1px solid var(--border);color:var(--muted);font-family:monospace">'+esc((r.testCaseIds||[]).join(', ')||'—')+'</td>';
+        h+='<td style="padding:6px 10px;border:1px solid var(--border)"><span style="color:'+cColor+'">'+cIcon+' '+esc(r.coverageStatus||'Unknown')+'</span>'+(r.gap?'<br><span style="font-size:10px;color:var(--muted)">'+esc(r.gap)+'</span>':'')+'</td></tr>';
+      });
+      h+='</table></div></div>';
+    }
+    // 9: Coverage Validation
+    if(p.requirementCoverageValidation){
+      var rcv=p.requirementCoverageValidation;var score=rcv.coverageScore||0;
+      var scoreColor=score>=80?'var(--ok)':score>=50?'var(--warn)':'var(--danger)';
+      h+='<div class="rcard"><div class="rhead"><div class="dot2" style="background:'+scoreColor+'"></div><h3>9 · Requirement Coverage Validation</h3></div><div class="rbody">';
+      h+='<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px"><div style="flex:1;background:var(--surface2);border-radius:6px;height:10px;overflow:hidden"><div style="height:100%;background:'+scoreColor+';width:'+Math.min(score,100)+'%"></div></div><span style="font-size:20px;font-weight:700;color:'+scoreColor+'">'+score+'%</span><span style="font-size:12px;color:var(--muted)">coverage</span></div>';
+      h+='<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px">';
+      [['✅ Covered',rcv.coveredRequirements||0,'var(--ok)'],['⚠️ Partial',rcv.partiallyCovered||0,'var(--warn)'],['❌ Missing',rcv.missingCoverage||0,'var(--danger)'],['⊘ Extra',rcv.extraUnrelatedTests||0,'var(--muted)']].forEach(function(s){h+='<div style="background:var(--surface2);border-radius:8px;padding:10px;text-align:center"><div style="font-size:16px;font-weight:700;color:'+s[2]+'">'+s[1]+'</div><div style="font-size:10px;color:var(--muted)">'+esc(s[0])+'</div></div>';});
+      h+='</div>';
+      if(rcv.readinessStatus){h+='<div style="padding:8px 12px;border-radius:6px;border:1px solid var(--border);font-size:12px;margin-bottom:10px">Readiness: <strong>'+esc(rcv.readinessStatus)+'</strong></div>';}
+      (rcv.errors||[]).forEach(function(err){var ec=err.severity==='ERROR'?'var(--danger)':err.severity==='WARNING'?'var(--warn)':'var(--muted)';h+='<div style="padding:8px 12px;border-radius:6px;border:1px solid '+ec+';background:var(--surface2);font-size:12px;color:'+ec+';margin-bottom:6px;line-height:1.5">'+esc(err.message||'')+'</div>';});
+      h+='</div></div>';
+    }
+    // 10: Developer Notes
+    if(p.developerNotes){h+='<div class="rcard"><div class="rhead"><div class="dot2" style="background:#38bdf8"></div><h3>10 · Developer Notes</h3></div><div class="rbody"><div style="font-size:12px;color:var(--text);line-height:1.8">'+esc(p.developerNotes)+'</div></div></div>';}
+    // 11: Tester Notes
+    if(p.testerNotes){h+='<div class="rcard"><div class="rhead"><div class="dot2" style="background:#a78bfa"></div><h3>11 · Tester Notes</h3></div><div class="rbody"><div style="font-size:12px;color:var(--text);line-height:1.8">'+esc(p.testerNotes)+'</div></div></div>';}
+    // 12: Assumptions & Unknowns
+    if(p.assumptionsAndUnknowns){
+      var aau=p.assumptionsAndUnknowns;
+      if((aau.assumptions||[]).length||(aau.unknowns||[]).length){
+        h+='<div class="rcard"><div class="rhead"><div class="dot2" style="background:var(--warn)"></div><h3>12 · Assumptions &amp; BA Unknowns</h3></div><div class="rbody">';
+        if((aau.assumptions||[]).length){h+='<div class="sec-title">Assumptions (must be confirmed)</div>';aau.assumptions.forEach(function(a){h+='<div style="padding:6px 10px;background:var(--surface2);border-left:3px solid var(--warn);border-radius:4px;margin-bottom:6px;font-size:12px"><span style="color:var(--warn);font-weight:700">['+esc(a.id||'A')+'] ASSUMPTION: </span>'+esc(a.text||'')+(a.mustBeConfirmed?' <span style="color:var(--warn);font-size:10px">← BA must confirm</span>':'')+'</div>';});}
+        if((aau.unknowns||[]).length){h+='<div class="sec-title" style="margin-top:12px">Unknowns / Questions for BA</div>';aau.unknowns.forEach(function(u){var uc=u.blocksProgress?'var(--danger)':'var(--muted)';h+='<div style="padding:6px 10px;background:var(--surface2);border-left:3px solid '+uc+';border-radius:4px;margin-bottom:6px;font-size:12px">'+(u.blocksProgress?'<span style="color:var(--danger)">⛔ BLOCKS PROGRESS: </span>':'<span style="color:var(--muted)">['+esc(u.id||'U')+'] </span>')+esc(u.question||'')+'</div>';});}
+        h+='</div></div>';
+      }
+    }
+    // Post-development comparison button
+    h+='<div class="rcard"><div class="rbody"><div class="sec-title">Post-Development Validation</div>';
+    h+='<div style="font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.7">After the developer implements changes, compare the live website against this BA requirement. No backend access needed — the system crawls the public URL and checks headings, meta tags, schema, alt text, and content against every requirement.</div>';
+    h+='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">';
+    h+='<input id="compareUrl" placeholder="Enter live URL (e.g. https://welivefoundation.org.in/care-leavers-aftercare)" style="flex:1;min-width:260px;padding:10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:12px" value="'+esc(p.appUrl||'')+'">';
+    h+='<button onclick="runComparison()" style="padding:10px 16px;background:var(--neo4j,#38bdf8);color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap">🔍 Compare with Live Website</button>';
+    h+='</div><div id="compare-result" style="margin-top:12px"></div></div></div>';
+  }
+  // ── END BA PLANNING MODE SECTIONS ─────────────────────────────────────────
+
+  // downloads
+  h+='<div class="rcard"><div class="rbody"><div class="sec-title">Export</div><div class="dl-row"><button class="dl-btn dl-pdf" onclick="window.print()">🖨 Print / Save as PDF</button><button class="dl-btn dl-json" onclick="dlJSON()">{ } JSON</button><button class="dl-btn dl-html" onclick="dlHTML()">📄 HTML report</button><button class="dl-btn dl-new" onclick="resetAll()">+ New plan</button></div></div></div>';
+
+  // ── FEEDBACK LOOP — Outcome Recording Panel ───────────────────────────────
+  // Tester marks each test case result after execution.
+  // Results flow back into Pinecone as experience memory for future plans.
+  if(p&&p.testCases&&p.testCases.length){
+    h+='<div class="rcard" id="outcome-panel"><div class="rbody">';
+    h+='<div class="sec-title">📊 Record Test Execution Outcomes</div>';
+    h+='<div style="font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.7">';
+    h+='After executing the test plan, record each outcome here. Results are embedded into the AI system\'s experience memory — ';
+    h+='future plans for <strong>'+esc(p.title||'this app')+'</strong> will use this history to prioritize high-risk scenarios and deprioritize consistently passing tests.';
+    h+='</div>';
+    // Result buttons for each test case
+    h+='<div id="outcome-rows">';
+    p.testCases.forEach(function(tc){
+      var rid='outcome-'+tc.id;
+      h+='<div style="padding:10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;margin-bottom:8px" id="row-'+esc(tc.id)+'">';
+      h+='<div style="display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap">';
+      h+='<div style="flex:1;min-width:180px"><div style="font-size:12px;font-weight:600;color:var(--text)">'+esc(tc.id)+' — '+esc((tc.scenario||'').slice(0,60))+'</div>';
+      h+='<div style="font-size:10px;color:var(--muted);margin-top:2px">'+esc(tc.module||'')+(tc.riskLevel||tc.risk?' · '+esc(tc.riskLevel||tc.risk):'')+'</div></div>';
+      // Result selector buttons
+      h+='<div style="display:flex;gap:6px;flex-wrap:wrap">';
+      [['✅','passed','var(--ok)'],['❌','failed','var(--danger)'],['⚠️','blocked','var(--warn)'],['🔄','skipped','var(--muted)']].forEach(function(btn){
+        h+='<button onclick="markOutcome(\''+esc(tc.id)+'\',\''+btn[1]+'\')" id="btn-'+esc(tc.id)+'-'+btn[1]+'" ';
+        h+='style="padding:5px 10px;border:1px solid '+btn[2]+';background:var(--surface);color:'+btn[2]+';border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;transition:all .15s">'+btn[0]+' '+btn[1].charAt(0).toUpperCase()+btn[1].slice(1)+'</button>';
+      });
+      h+='</div></div>';
+      // Bug description (shown when Failed is selected)
+      h+='<div id="bug-'+esc(tc.id)+'" style="display:none;margin-top:8px">';
+      h+='<input placeholder="Describe the bug (optional)" id="bugdesc-'+esc(tc.id)+'" ';
+      h+='style="width:100%;padding:7px 10px;background:var(--surface);border:1px solid var(--danger);border-radius:6px;color:var(--text);font-size:11px;box-sizing:border-box">';
+      h+='</div></div>';
+    });
+    h+='</div>';
+    // Submit button
+    h+='<div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">';
+    h+='<button onclick="submitOutcomes()" style="padding:11px 22px;background:var(--ok);color:#04130c;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer">📤 Submit Outcomes to AI Memory</button>';
+    h+='<div style="font-size:11px;color:var(--muted)">Mark at least one result before submitting.</div>';
+    h+='</div>';
+    h+='<div id="outcome-result" style="margin-top:12px"></div>';
+    h+='</div></div>';
+  }
+  // ── END FEEDBACK LOOP PANEL ───────────────────────────────────────────────
+
+  // ── NEO4J IMPLEMENTATION CARD ────────────────────────────────────────────
+  // Shown whenever: plan has a planId AND the project is owned (Neo4j OWNED_BY_USER).
+  // Writing to YOUR Neo4j is always allowed for owned projects.
+  // This is the core loop: generate plan → preview Cypher → approve → apply → verify.
+  var isRestaurantPlan = !!(p && p.planId && (
+    // Primary: accessDecision confirms ownership
+    (p.accessDecision && (p.accessDecision.implementationAllowed === true ||
+     p.accessDecision.neo4jOwnershipStatus === 'OWNED_BY_USER' ||
+     p.accessDecision.isOwnedVerified === true)) ||
+    // Secondary: appClassification confirms ownership
+    (p.appClassification && (p.appClassification.ownershipStatus === 'OWNED_BY_USER' ||
+     p.appClassification.canValidateUpgrade === true)) ||
+    // Tertiary: plan was explicitly saved to PLAN_STORE (worker set planSaved)
+    p.planSaved === true
+  ));
+  if(isRestaurantPlan){
+    h+='<div id="impl-card" class="rcard"><div class="rbody">';
+    h+='<div class="sec-title">🍽️ Neo4j Implementation</div>';
+    h+='<div style="font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.7">';
+    h+='Test plan generated and saved as <strong style="color:var(--ok);font-family:monospace">'+esc(p.planId)+'</strong>.<br>';
+    h+='Review the Cypher preview before writing anything to Neo4j. No write happens until you click Approve.';
+    h+='</div>';
+    // Menu items summary
+    if((p.menuItems||[]).length){
+      h+='<div style="margin-bottom:14px">';
+      (p.menuItems||[]).forEach(function(mi){
+        h+='<div style="padding:8px 12px;background:var(--surface2);border:1px solid var(--ok);border-radius:8px;margin-bottom:6px;font-size:12px">';
+        h+='<strong style="color:var(--ok)">'+esc(mi.dish||mi.name||'')+'</strong>';
+        h+=' → <span style="color:var(--text)">'+esc(mi.category||'')+'</span>';
+        if((mi.allergens||[]).length) h+=' · <span style="color:var(--muted)">allergens: '+esc(mi.allergens.join(', '))+'</span>';
+        h+='</div>';
+      });
+      h+='</div>';
+    }
+    // Preview button
+    h+='<div id="impl-preview-area">';
+    h+='<button onclick="previewImpl()" style="width:100%;padding:13px;background:var(--neo4j);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer" id="previewBtn">🔍 Preview Neo4j Implementation</button>';
+    h+='</div>';
+    h+='<div id="impl-result" style="margin-top:14px"></div>';
+    h+='</div></div>';
+  }
+  // ── END RESTAURANT IMPLEMENTATION CARD ─────────────────────────────────────
+
+  R.innerHTML=h;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function dlJSON(){if(!finalPlan)return;var b=new Blob([JSON.stringify(finalPlan,null,2)],{type:'application/json'});var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='test-plan.json';a.click();URL.revokeObjectURL(u);}
+function dlHTML(){if(!finalPlan)return;var html='<html><head><meta charset="utf-8"><title>Test Plan</title><style>body{font-family:Arial;margin:30px;color:#1a2230}h1{font-size:22px}h2{font-size:16px;margin-top:20px;border-bottom:1px solid #ccc;padding-bottom:4px}table{border-collapse:collapse;width:100%;font-size:12px;margin-top:8px}td,th{border:1px solid #ccc;padding:6px;text-align:left}.warn{background:#fbeae8;border:1px solid #c0392b;padding:12px;border-radius:6px;margin:12px 0}</style></head><body>';html+='<h1>'+esc(finalPlan.title||'Test Plan')+'</h1><p>Confidence: '+Math.round((finalPlan.confidence>1?finalPlan.confidence/100:finalPlan.confidence)*100)+'% · '+esc(finalPlan.summary||'')+'</p>';var g2=finalPlan.gate2||{};html+='<div class="warn"><b>Gate 2:</b> '+esc(g2.warning||'')+'<br>'+(g2.requiredChecks||[]).map(function(c){return '• '+esc(c);}).join('<br>')+'</div>';html+='<h2>Test Cases</h2><table><tr><th>ID</th><th>Scenario</th><th>Risk</th><th>Mode</th><th>Module</th></tr>';(finalPlan.testCases||[]).forEach(function(t){html+='<tr><td>'+esc(t.id)+'</td><td>'+esc(t.scenario)+'</td><td>'+esc(t.risk)+'</td><td>'+esc(t.mode)+'</td><td>'+esc(t.module||'')+'</td></tr>';});html+='</table><h2>Release Gates</h2><ul>'+(finalPlan.releaseGates||[]).map(function(g){return '<li>'+esc(g)+'</li>';}).join('')+'</ul></body></html>';var b=new Blob([html],{type:'text/html'});var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='test-plan-report.html';a.click();URL.revokeObjectURL(u);}
+// ── RESTAURANT IMPLEMENTATION FUNCTIONS ──────────────────────────────────────
+// Additive only — not connected to Application/public URL flow.
+// All three require a planId on finalPlan (set when worker saves to PLAN_STORE).
+
+function implSetBtn(id,html,disabled){var b=document.getElementById(id);if(b){b.innerHTML=html;b.disabled=!!disabled;}}
+function implRes(html){var d=document.getElementById('impl-result');if(d)d.innerHTML=html;}
+
+async function previewImpl(){
+  if(!finalPlan||!finalPlan.planId){implRes('<div style="color:var(--danger);font-size:12px">No plan ID found — regenerate the test plan.</div>');return;}
+  implSetBtn('previewBtn','<span style="display:inline-block;width:12px;height:12px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite;vertical-align:middle;margin-right:6px"></span>Validating + building preview…',true);
+  implRes('');
+  try{
+    var r=await fetch(WORKER_URL+'/preview-implementation',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({planId:finalPlan.planId,jiraKey:finalPlan.jiraKey||finalPlan.jiraProjectKey,mode:'preview'})
+    });
+    var d=await r.json();
+    if(!r.ok||d.error){implRes('<div style="background:var(--danger-dim);border:1px solid var(--danger);border-radius:8px;padding:14px;font-size:12px;color:var(--danger)">⚠ Preview failed: '+esc(d.error||('HTTP '+r.status))+'</div>');implSetBtn('previewBtn','🔍 Preview Neo4j Implementation',false);return;}
+
+    var pr=d.preview||d;
+    var ok=pr.validationPassed!==false;
+    var out='<div style="background:var(--surface2);border:1px solid '+(ok?'var(--ok)':'var(--danger)')+';border-radius:10px;padding:18px">';
+    out+='<div style="font-size:13px;font-weight:700;color:'+(ok?'var(--ok)':'var(--danger)')+'">'+( ok?'✅ Validation passed — safe to apply':'❌ Validation failed — cannot apply')+'</div>';
+
+    if((pr.blockedReasons||[]).length){
+      out+='<div style="margin-top:10px;font-size:12px;color:var(--danger)">';
+      pr.blockedReasons.forEach(function(b){out+='• '+esc(b)+'<br>';});out+='</div>';}
+
+    if((pr.willCreate||[]).length){
+      out+='<div style="margin-top:12px;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">Will create</div>';
+      pr.willCreate.forEach(function(n){out+='<div style="font-size:12px;padding:4px 0;color:var(--ok)">+ '+esc(n)+'</div>';});}
+
+    if((pr.willConnect||[]).length){
+      out+='<div style="margin-top:10px;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">Will connect</div>';
+      pr.willConnect.forEach(function(n){out+='<div style="font-size:12px;padding:4px 0;color:var(--neo4j)">→ '+esc(n)+'</div>';});}
+
+    if((pr.willNotTouch||[]).length){
+      out+='<div style="margin-top:10px;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">Will NOT touch</div>';
+      pr.willNotTouch.forEach(function(n){out+='<div style="font-size:12px;padding:4px 0;color:var(--muted)">⊘ '+esc(n)+'</div>';});}
+
+    if(pr.cypherPreview){
+      out+='<div style="margin-top:12px;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">Cypher preview (read-only)</div>';
+      out+='<pre style="background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:12px;font-size:10px;color:var(--text);overflow-x:auto;white-space:pre-wrap;margin-top:6px">'+esc(pr.cypherPreview)+'</pre>';}
+
+    if(pr.verificationQuery){
+      out+='<div style="margin-top:10px;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">Verification query (runs after apply)</div>';
+      out+='<pre style="background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:12px;font-size:10px;color:var(--muted);overflow-x:auto;white-space:pre-wrap;margin-top:6px">'+esc(pr.verificationQuery)+'</pre>';}
+
+    out+='</div>';
+    if(ok){
+      out+='<div style="display:flex;gap:10px;margin-top:12px">';
+      out+='<button id="applyBtn" onclick="applyImpl()" style="flex:1;padding:13px;background:var(--ok);color:#04130c;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer">✅ Approve &amp; Apply to Neo4j</button>';
+      out+='<button onclick="cancelImpl()" style="padding:13px 20px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;font-size:13px;font-weight:700;cursor:pointer">✗ Cancel</button>';
+      out+='</div>';
+    } else {
+      out+='<button onclick="previewImpl()" style="margin-top:12px;padding:12px 20px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;font-size:12px;font-weight:700;cursor:pointer">↺ Re-check</button>';
+    }
+    implRes(out);
+    document.getElementById('impl-preview-area').style.display='none';
+  }catch(e){
+    implRes('<div style="background:var(--danger-dim);border:1px solid var(--danger);border-radius:8px;padding:14px;font-size:12px;color:var(--danger)">Network error: '+esc(e.message)+'</div>');
+    implSetBtn('previewBtn','🔍 Preview Neo4j Implementation',false);
+  }
+}
+
+async function applyImpl(){
+  if(!finalPlan||!finalPlan.planId)return;
+  var btn=document.getElementById('applyBtn');
+  if(btn){btn.disabled=true;btn.innerHTML='<span style="display:inline-block;width:12px;height:12px;border:2px solid rgba(0,0,0,.3);border-top-color:#04130c;border-radius:50%;animation:sp .8s linear infinite;vertical-align:middle;margin-right:6px"></span>Re-validating + applying…';}
+  try{
+    var r=await fetch(WORKER_URL+'/apply-implementation',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({planId:finalPlan.planId,jiraKey:finalPlan.jiraKey||finalPlan.jiraProjectKey,mode:'apply'})
+    });
+    var d=await r.json();
+    if(!r.ok||d.error){
+      if(btn){btn.disabled=false;btn.innerHTML='✅ Approve &amp; Apply to Neo4j';}
+      implRes(document.getElementById('impl-result').innerHTML+'<div style="margin-top:12px;background:var(--danger-dim);border:1px solid var(--danger);border-radius:8px;padding:14px;font-size:12px;color:var(--danger)">⚠ Apply failed: '+esc(d.error||('HTTP '+r.status))+'</div>');
+      return;}
+
+    var ap=d.apply||d;
+    var out='<div style="background:var(--ok-dim);border:1px solid var(--ok);border-radius:10px;padding:18px;margin-top:12px">';
+    out+='<div style="font-size:14px;font-weight:700;color:var(--ok)">✅ Applied &amp; Verified</div>';
+    out+='<div style="font-size:12px;color:var(--muted);margin-top:6px">Plan ID: <code>'+esc(finalPlan.planId)+'</code> · Status: <strong style="color:var(--ok)">'+(ap.status||'APPLIED_VERIFIED')+'</strong></div>';
+
+    if((ap.dishesVerified||[]).length){
+      out+='<div style="margin-top:12px;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">Dishes verified in Neo4j</div>';
+      ap.dishesVerified.forEach(function(dv){
+        var pass=dv.verified!==false;
+        out+='<div style="font-size:12px;padding:5px 0;color:'+(pass?'var(--ok)':'var(--danger)')+'">'+(pass?'✓':'✗')+' '+esc(dv.dish||'')+' → '+esc(dv.category||'')+'</div>';
+        if(dv.allergens) out+='<div style="font-size:11px;color:var(--muted);padding-left:16px">allergens: '+esc(dv.allergens.join?dv.allergens.join(', '):dv.allergens)+'</div>';
+      });}
+
+    if((ap.relationshipsVerified||[]).length){
+      out+='<div style="margin-top:10px;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">Relationships verified</div>';
+      ap.relationshipsVerified.forEach(function(rv){
+        var pass=rv.verified!==false;
+        out+='<div style="font-size:12px;padding:4px 0;color:'+(pass?'var(--ok)':'var(--danger)')+'">'+(pass?'✓':'✗')+' '+esc(rv.label||rv.description||'')+'</div>';
+      });}
+
+    if(ap.allergenCount!=null){
+      var acOk=ap.allergenCount===12;
+      out+='<div style="font-size:12px;padding:4px 0;color:'+(acOk?'var(--ok)':'var(--danger)') +'">'+(acOk?'✓':'✗')+' Allergen node count: '+esc(String(ap.allergenCount))+' (must remain 12)</div>';}
+
+    if(ap.jiraComment){
+      out+='<div style="margin-top:12px;padding:10px 12px;background:var(--jira-dim);border:1px solid var(--jira);border-radius:8px;font-size:12px">';
+      out+='📌 Jira comment posted';
+      if(ap.jiraCommentUrl) out+=' · <a href="'+esc(ap.jiraCommentUrl)+'" target="_blank" style="color:#4A9DFF;font-weight:700">View in Jira →</a>';
+      out+='</div>';}
+
+    if(ap.appliedAt) out+='<div style="font-size:11px;color:var(--muted);margin-top:8px">Applied at: '+esc(ap.appliedAt)+'</div>';
+
+    out+='</div>';
+    out+='<button onclick="verifyImpl()" style="margin-top:12px;padding:11px 20px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;font-size:12px;font-weight:700;cursor:pointer">🔄 Verify Again</button>';
+    implRes(out);
+  }catch(e){
+    if(btn){btn.disabled=false;btn.innerHTML='✅ Approve &amp; Apply to Neo4j';}
+    implRes(document.getElementById('impl-result').innerHTML+'<div style="margin-top:12px;background:var(--danger-dim);border:1px solid var(--danger);border-radius:8px;padding:14px;font-size:12px;color:var(--danger)">Network error: '+esc(e.message)+'</div>');
+  }
+}
+
+async function verifyImpl(){
+  if(!finalPlan||!finalPlan.planId)return;
+  implRes('<div style="font-size:12px;color:var(--muted);padding:10px 0">Verifying Neo4j…</div>');
+  try{
+    var r=await fetch(WORKER_URL+'/verify-implementation',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({planId:finalPlan.planId,jiraKey:finalPlan.jiraKey||finalPlan.jiraProjectKey})
+    });
+    var d=await r.json();
+    if(!r.ok||d.error){implRes('<div style="background:var(--danger-dim);border:1px solid var(--danger);border-radius:8px;padding:14px;font-size:12px;color:var(--danger)">Verify failed: '+esc(d.error||'')+'</div>');return;}
+    var vr=d.verification||d;
+    var allPass=(vr.testCases||[]).every(function(t){return t.passed!==false;});
+    var out='<div style="background:'+(allPass?'var(--ok-dim)':'var(--warn-dim)')+';border:1px solid '+(allPass?'var(--ok)':'var(--warn)')+';border-radius:10px;padding:16px;margin-top:12px">';
+    out+='<div style="font-size:13px;font-weight:700;color:'+(allPass?'var(--ok)':'var(--warn)')+'">'+( allPass?'✅ All verification checks passed':'⚠ Some checks failed')+'</div>';
+    (vr.testCases||[]).forEach(function(tc){
+      var pass=tc.passed!==false;
+      out+='<div style="font-size:12px;padding:5px 0;color:'+(pass?'var(--ok)':'var(--danger)')+'">'+(pass?'✓':'✗')+' '+esc(tc.description||tc.check||'')+'</div>';
+      if(!pass&&tc.detail) out+='<div style="font-size:11px;color:var(--muted);padding-left:16px">'+esc(tc.detail)+'</div>';
+    });
+    if(vr.verifiedAt) out+='<div style="font-size:11px;color:var(--muted);margin-top:8px">Verified at: '+esc(vr.verifiedAt)+'</div>';
+    out+='</div>';
+    out+='<button onclick="verifyImpl()" style="margin-top:10px;padding:9px 18px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;font-size:11px;font-weight:700;cursor:pointer">🔄 Verify Again</button>';
+    implRes(out);
+  }catch(e){
+    implRes('<div style="background:var(--danger-dim);border:1px solid var(--danger);border-radius:8px;padding:14px;font-size:12px;color:var(--danger)">Network error: '+esc(e.message)+'</div>');
+  }
+}
+
+function cancelImpl(){
+  document.getElementById('impl-result').innerHTML='';
+  var pa=document.getElementById('impl-preview-area');if(pa)pa.style.display='block';
+  var pb=document.getElementById('previewBtn');if(pb){pb.disabled=false;pb.innerHTML='🔍 Preview Neo4j Implementation';}
+}
+// ── END RESTAURANT IMPLEMENTATION FUNCTIONS ────────────────────────────────
+
+function approveExisting(){generate({approveExistingNodes:true});}
+function setOwned(v){flds.owned=v;render();}
+
+// ── FEEDBACK LOOP — Outcome Recording ────────────────────────────────────────
+var _outcomes = {}; // { tcId: { result, riskLevel, module, scenario } }
+
+function markOutcome(tcId, result) {
+  // Store the selection
+  if (!finalPlan) return;
+  var tc = (finalPlan.testCases||[]).find(function(t){return t.id===tcId;});
+  _outcomes[tcId] = {
+    testCaseId:   tcId,
+    result:       result,
+    scenarioText: tc ? (tc.scenario||tc.id) : tcId,
+    module:       tc ? (tc.module||'') : '',
+    riskLevel:    tc ? (tc.riskLevel||tc.risk||'MEDIUM') : 'MEDIUM',
+    bugDescription: ''
+  };
+  // Update button styles — highlight selected, dim others
+  ['passed','failed','blocked','skipped'].forEach(function(r){
+    var btn=document.getElementById('btn-'+tcId+'-'+r);
+    if(!btn) return;
+    if(r===result){
+      btn.style.fontWeight='800';
+      btn.style.boxShadow='0 0 0 2px currentColor';
+    } else {
+      btn.style.fontWeight='600';
+      btn.style.boxShadow='none';
+      btn.style.opacity='0.5';
+    }
+  });
+  // Show bug description input only when Failed
+  var bugDiv=document.getElementById('bug-'+tcId);
+  if(bugDiv) bugDiv.style.display = result==='failed' ? 'block' : 'none';
+}
+
+async function submitOutcomes(){
+  var resEl=document.getElementById('outcome-result');
+  if(!finalPlan){if(resEl)resEl.innerHTML='<div style="color:var(--danger);font-size:12px">No plan loaded.</div>';return;}
+  if(!Object.keys(_outcomes).length){
+    if(resEl)resEl.innerHTML='<div style="color:var(--warn);font-size:12px">Mark at least one test case result before submitting.</div>';
+    return;
+  }
+  // Collect bug descriptions
+  Object.keys(_outcomes).forEach(function(tcId){
+    var inp=document.getElementById('bugdesc-'+tcId);
+    if(inp&&inp.value.trim()) _outcomes[tcId].bugDescription=inp.value.trim();
+  });
+  var outcomes=Object.values(_outcomes);
+  if(resEl) resEl.innerHTML='<div style="font-size:12px;color:var(--muted);padding:8px 0">Embedding '+outcomes.length+' outcome(s) into AI memory…</div>';
+  try{
+    var payload={
+      planId:   finalPlan.planId||null,
+      jiraKey:  finalPlan.jiraKey||finalPlan.jiraProjectKey||null,
+      appName:  finalPlan.requirementUnderstanding
+                  ? finalPlan.requirementUnderstanding.detectedApp
+                  : (finalPlan.title||'').replace('AI Test Plan — ',''),
+      outcomes: outcomes,
+      releaseVersion: finalPlan.releaseName||''
+    };
+    var r=await fetch(WORKER_URL+'/record-test-outcome',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(payload)
+    });
+    var d=await r.json();
+    if(!r.ok||d.error){
+      if(resEl)resEl.innerHTML='<div style="background:var(--surface2);border:1px solid var(--danger);border-radius:8px;padding:12px;font-size:12px;color:var(--danger)">⚠ Failed: '+esc(d.error||'HTTP '+r.status)+'</div>';
+      return;
+    }
+    var s=d.summary||{};
+    var passRate=outcomes.length>0?Math.round(((s.passed||0)/outcomes.length)*100):0;
+    var out='<div style="background:var(--ok-dim);border:1px solid var(--ok);border-radius:10px;padding:16px;margin-top:4px">';
+    out+='<div style="font-size:13px;font-weight:700;color:var(--ok)">✅ Outcomes recorded in AI memory</div>';
+    out+='<div style="font-size:12px;color:var(--muted);margin-top:6px;line-height:1.7">'+esc(d.message||'')+'</div>';
+    out+='<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px">';
+    [['✅ Passed',s.passed||0,'var(--ok)'],['❌ Failed',s.failed||0,'var(--danger)'],['⚠️ Blocked',s.blocked||0,'var(--warn)'],['🔄 Skipped',s.skipped||0,'var(--muted)']].forEach(function(c){
+      out+='<div style="background:var(--surface2);border-radius:8px;padding:8px;text-align:center"><div style="font-size:16px;font-weight:700;color:'+c[2]+'">'+c[1]+'</div><div style="font-size:10px;color:var(--muted)">'+esc(c[0])+'</div></div>';
+    });
+    out+='</div>';
+    if(s.bugsFound>0) out+='<div style="margin-top:10px;font-size:12px;color:var(--danger)">🐛 '+s.bugsFound+' bug(s) logged — these modules will be flagged HIGH risk in future plans.</div>';
+    if(d.jiraCommentPosted) out+='<div style="margin-top:8px;font-size:11px;color:var(--muted)">📌 Execution summary posted to Jira ticket.</div>';
+    out+='<div style="margin-top:8px;font-size:11px;color:var(--muted)">Pass rate: <strong>'+passRate+'%</strong> · Vectors stored: '+esc(String(d.outcomesSaved||0))+'/'+outcomes.length+'</div>';
+    out+='</div>';
+    if(resEl) resEl.innerHTML=out;
+  } catch(e){
+    if(resEl)resEl.innerHTML='<div style="background:var(--surface2);border:1px solid var(--danger);border-radius:8px;padding:12px;font-size:12px;color:var(--danger)">Network error: '+esc(e.message)+'</div>';
+  }
+}
+// ── END FEEDBACK LOOP ─────────────────────────────────────────────────────
+
+// ── POST-DEVELOPMENT COMPARISON ──────────────────────────────────────────────
+async function runComparison(){
+  var urlEl=document.getElementById('compareUrl');
+  var resEl=document.getElementById('compare-result');
+  if(!urlEl||!resEl)return;
+  var targetUrl=urlEl.value.trim();
+  if(!targetUrl||!targetUrl.startsWith('http')){resEl.innerHTML='<div style="color:var(--danger);font-size:12px">Enter a valid URL starting with https://</div>';return;}
+  resEl.innerHTML='<div style="font-size:12px;color:var(--muted);padding:10px 0">Crawling '+esc(targetUrl)+'…</div>';
+  try{
+    var payload={targetUrl:targetUrl};
+    if(finalPlan&&finalPlan.planId) payload.planId=finalPlan.planId;
+    if(finalPlan&&(finalPlan.jiraKey||finalPlan.jiraProjectKey)) payload.jiraKey=finalPlan.jiraKey||finalPlan.jiraProjectKey;
+    var r=await fetch(WORKER_URL+'/compare-implementation',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    var d=await r.json();
+    if(!r.ok||d.error){resEl.innerHTML='<div style="background:var(--surface2);border:1px solid var(--danger);border-radius:8px;padding:12px;font-size:12px;color:var(--danger)">⚠ Compare failed: '+esc(d.error||'HTTP '+r.status)+'</div>';return;}
+    var score=d.coverageScore||0;
+    var sc=score>=80?'var(--ok)':score>=50?'var(--warn)':'var(--danger)';
+    var out='<div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px;margin-top:4px">';
+    out+='<div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:10px">Comparison: '+esc(targetUrl)+'</div>';
+    out+='<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1;background:var(--surface);border-radius:6px;height:8px;overflow:hidden"><div style="height:100%;background:'+sc+';width:'+Math.min(score,100)+'%"></div></div><span style="font-size:16px;font-weight:700;color:'+sc+'">'+score+'%</span><span style="font-size:11px;color:var(--muted)">match</span></div>';
+    // Summary chips
+    var s=d.summary||{};
+    out+='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">';
+    [['✅ Passed',s.passed||0,'var(--ok)'],['⚠️ Partial',s.partial||0,'var(--warn)'],['❌ Failed',s.failed||0,'var(--danger)'],['? Unknown',s.unknown||0,'var(--muted)']].forEach(function(c){out+='<div style="padding:4px 10px;border-radius:12px;border:1px solid '+c[2]+';color:'+c[2]+';font-size:11px;font-weight:700">'+c[0]+': '+c[1]+'</div>';});
+    out+='</div>';
+    // Checks
+    var icons={'PASSED':'✅','FAILED':'❌','PARTIAL':'⚠️','UNKNOWN':'?'};
+    var colors={'PASSED':'var(--ok)','FAILED':'var(--danger)','PARTIAL':'var(--warn)','UNKNOWN':'var(--muted)'};
+    (d.checks||[]).forEach(function(c){
+      var col=colors[c.status]||'var(--muted)';
+      out+='<div style="padding:7px 10px;border-radius:6px;border:1px solid '+col+';background:var(--surface);margin-bottom:5px;font-size:12px">';
+      out+='<span style="color:'+col+'">'+(icons[c.status]||'?')+' </span>';
+      out+='<strong>'+(c.check||c.requirement||'')+'</strong>';
+      if(c.detail){out+='<br><span style="font-size:11px;color:var(--muted)">'+esc(c.detail)+'</span>';}
+      out+='</div>';
+    });
+    out+='<div style="font-size:10px;color:var(--muted);margin-top:8px">Crawled at: '+esc(d.crawledAt||'')+'</div>';
+    out+='</div>';
+    resEl.innerHTML=out;
+  }catch(e){
+    resEl.innerHTML='<div style="background:var(--surface2);border:1px solid var(--danger);border-radius:8px;padding:12px;font-size:12px;color:var(--danger)">Network error: '+esc(e.message)+'</div>';
+  }
+}
+// ── END POST-DEVELOPMENT COMPARISON ──────────────────────────────────────────
+function resetAll(){cur=0;atype=null;srcs=[];tests=[];flds={};finalPlan=null;lastIntake=null;document.getElementById('results').style.display='none';document.getElementById('results').innerHTML='';document.getElementById('wizard').style.display='block';document.getElementById('intro').style.display='block';document.getElementById('hdr-sub').textContent='Tell us about your app → backend builds the graph → generates the plan';render();window.scrollTo({top:0,behavior:'smooth'});}
+
+document.addEventListener('click',function(e){var el=e.target.closest('.tag');if(el&&el.dataset.tag){tog(tests,el.dataset.tag);render();}});
+render();
+</script>
+</body>
+</html>
